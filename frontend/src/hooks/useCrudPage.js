@@ -81,21 +81,33 @@ function useCrudPage({
     setFieldErrors({});
   }
 
-  function handleChange(event) {
-    const { name, value } = event.target;
-
+  /**
+   * Mengisi satu nilai formulir dan menghapus pesan error kolom itu serta isian bersarangnya
+   * (misalnya mengubah "jadwal" membersihkan error "jadwal.0.jam_mulai").
+   */
+  function setFieldValue(name, value) {
     setValues((current) => ({ ...current, [name]: value }));
     setFieldErrors((current) => {
-      if (!current[name]) {
+      const keys = Object.keys(current).filter(
+        (key) => key === name || key.startsWith(`${name}.`),
+      );
+
+      if (keys.length === 0) {
         return current;
       }
 
       const next = { ...current };
 
-      delete next[name];
+      keys.forEach((key) => {
+        delete next[key];
+      });
 
       return next;
     });
+  }
+
+  function handleChange(event) {
+    setFieldValue(event.target.name, event.target.value);
   }
 
   async function handleSubmit(event) {
@@ -162,6 +174,7 @@ function useCrudPage({
     openEditForm,
     closeForm,
     handleChange,
+    setFieldValue,
     handleSubmit,
     runAction,
   };
