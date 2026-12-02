@@ -1,3 +1,4 @@
+import PeriodeAkademikPage from "../../pages/admin/PeriodeAkademikPage";
 import PlaceholderPage from "../../pages/PlaceholderPage";
 
 /**
@@ -20,7 +21,7 @@ const adminModules = [
     label: "Periode Akademik",
     icon: "period",
     group: GROUP,
-    element: <PlaceholderPage title="Periode Akademik" icon="period" />,
+    element: <PeriodeAkademikPage />,
   },
   {
     path: "akun",

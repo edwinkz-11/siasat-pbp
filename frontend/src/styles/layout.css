@@ -448,7 +448,8 @@
   font-weight: 600;
 }
 
-.app-field input {
+.app-field input,
+.app-field select {
   width: 100%;
   height: 42px;
   padding: 0 var(--space-3);
@@ -459,13 +460,15 @@
   font-size: 14px;
 }
 
-.app-field input:focus-visible {
+.app-field input:focus-visible,
+.app-field select:focus-visible {
   border-color: var(--color-primary);
   outline: none;
   box-shadow: var(--focus-ring);
 }
 
-.app-field input[aria-invalid="true"] {
+.app-field input[aria-invalid="true"],
+.app-field select[aria-invalid="true"] {
   border-color: var(--color-danger);
 }
 
@@ -578,5 +581,114 @@
 @media (prefers-reduced-motion: reduce) {
   .app-sidebar {
     transition: none;
+  }
+}
+
+/* Tabel data, toolbar, dan formulir lebar (dipakai halaman manajemen admin) */
+.app-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.app-card--flush {
+  padding: 0;
+  overflow: hidden;
+}
+
+.app-table-wrap {
+  overflow-x: auto;
+}
+
+.app-table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.app-table th {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+.app-table td {
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-text);
+  line-height: 20px;
+  vertical-align: top;
+}
+
+.app-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.app-table-sub {
+  display: block;
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.app-badge + .app-table-sub {
+  margin-top: var(--space-2);
+}
+
+.app-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.app-row-confirm {
+  color: var(--color-text);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.app-button--small {
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  font-size: 12px;
+}
+
+.app-button--danger {
+  border-color: var(--color-danger);
+  background: var(--color-danger);
+}
+
+.app-button--danger:hover {
+  background: #922121;
+}
+
+.app-form--wide {
+  max-width: none;
+}
+
+.app-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.app-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+@media (max-width: 640px) {
+  .app-form-grid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

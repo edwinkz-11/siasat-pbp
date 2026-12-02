@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\PeriodeAkademikController;
 use App\Http\Controllers\Api\AuthController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -57,4 +58,16 @@ Route::middleware(['auth:sanctum', 'role:ADMIN'])
         Route::get('/session-check', fn (Request $request): JsonResponse => response()->json([
             'role' => $request->user()?->role,
         ]))->name('session-check');
+
+        Route::prefix('periode')
+            ->name('periode.')
+            ->controller(PeriodeAkademikController::class)
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::put('/{idPeriode}', 'update')->whereNumber('idPeriode')->name('update');
+                Route::post('/{idPeriode}/aktifkan', 'activate')->whereNumber('idPeriode')->name('activate');
+                Route::post('/{idPeriode}/nonaktifkan', 'deactivate')->whereNumber('idPeriode')->name('deactivate');
+                Route::delete('/{idPeriode}', 'destroy')->whereNumber('idPeriode')->name('destroy');
+            });
     });
