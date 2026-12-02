@@ -1,0 +1,33 @@
+.app-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.app-tab {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: transparent;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.app-tab:hover {
+  color: var(--color-primary-dark);
+}
+
+.app-tab.is-active {
+  border-bottom-color: var(--color-sidebar-active);
+  color: var(--color-primary-dark);
+}
+
+.app-tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
