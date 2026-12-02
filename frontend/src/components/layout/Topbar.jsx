@@ -1,13 +1,6 @@
 import Icon from "../ui/Icon";
 
-function Topbar({
-  title,
-  displayName,
-  roleLabel,
-  isMenuOpen,
-  onMenuToggle,
-  onLogout,
-}) {
+function Topbar({ title, displayName, roleLabel, isMenuOpen, onMenuToggle }) {
   const initial = displayName?.trim().charAt(0).toUpperCase() || "?";
 
   return (
@@ -34,14 +27,6 @@ function Topbar({
         <span className="app-avatar" aria-hidden="true">
           {initial}
         </span>
-        <button
-          type="button"
-          className="app-button app-button--ghost"
-          onClick={onLogout}
-        >
-          <Icon name="logout" />
-          Keluar
-        </button>
       </div>
     </header>
   );
