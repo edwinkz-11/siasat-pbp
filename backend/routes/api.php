@@ -1,6 +1,9 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\AkunController;
+use App\Http\Controllers\Api\Admin\DosenController;
 use App\Http\Controllers\Api\Admin\FakultasController;
+use App\Http\Controllers\Api\Admin\MahasiswaController;
 use App\Http\Controllers\Api\Admin\MatakuliahController;
 use App\Http\Controllers\Api\Admin\PeriodeAkademikController;
 use App\Http\Controllers\Api\Admin\ProdiController;
@@ -124,5 +127,37 @@ Route::middleware(['auth:sanctum', 'role:ADMIN'])
                 Route::post('/', 'store')->name('store');
                 Route::put('/{nilaiHuruf}', 'update')->where('nilaiHuruf', '[A-Za-z]{1,2}')->name('update');
                 Route::delete('/{nilaiHuruf}', 'destroy')->where('nilaiHuruf', '[A-Za-z]{1,2}')->name('destroy');
+            });
+
+        Route::prefix('dosen')
+            ->name('dosen.')
+            ->controller(DosenController::class)
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::put('/{kodeDosen}', 'update')->where('kodeDosen', '[A-Za-z0-9]+')->name('update');
+                Route::delete('/{kodeDosen}', 'destroy')->where('kodeDosen', '[A-Za-z0-9]+')->name('destroy');
+            });
+
+        Route::prefix('mahasiswa')
+            ->name('mahasiswa.')
+            ->controller(MahasiswaController::class)
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::put('/{nim}', 'update')->where('nim', '[A-Za-z0-9]+')->name('update');
+                Route::delete('/{nim}', 'destroy')->where('nim', '[A-Za-z0-9]+')->name('destroy');
+            });
+
+        Route::prefix('akun')
+            ->name('akun.')
+            ->controller(AkunController::class)
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::post('/{idAkun}/aktifkan', 'activate')->whereNumber('idAkun')->name('activate');
+                Route::post('/{idAkun}/nonaktifkan', 'deactivate')->whereNumber('idAkun')->name('deactivate');
+                Route::post('/{idAkun}/reset-password', 'resetPassword')->whereNumber('idAkun')->name('reset-password');
+                Route::delete('/{idAkun}', 'destroy')->whereNumber('idAkun')->name('destroy');
             });
     });
