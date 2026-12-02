@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Database\Query\Builder;
+use App\Support\Pencarian;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +22,14 @@ class AdministrasiController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $request->validate([
+            'id_prodi' => ['nullable', 'integer', 'min:1', 'max:999999999'],
+            'status_akademik' => ['nullable', 'in:AKTIF,CUTI,NONAKTIF,LULUS,DO'],
+            'q' => ['nullable', 'string', 'max:100'],
+        ], [
+            'status_akademik.in' => 'Filter status akademik tidak dikenal.',
+        ]);
+
         $periodeAktif = DB::table('periode_akademik')->where('is_aktif', true)->first();
         $idPeriode = $periodeAktif?->id_periode;
 
@@ -70,10 +78,7 @@ class AdministrasiController extends Controller
         }
 
         if ($request->filled('q')) {
-            $kata = '%'.trim((string) $request->input('q')).'%';
-            $query->where(function (Builder $where) use ($kata): void {
-                $where->where('mahasiswa.nim', 'like', $kata)->orWhere('mahasiswa.nama', 'like', $kata);
-            });
+            Pencarian::mahasiswa($query, (string) $request->input('q'));
         }
 
         return response()->json([

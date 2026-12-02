@@ -2,9 +2,11 @@
 
 namespace App\Http\Requests\Admin;
 
+use Carbon\Carbon;
 use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Validator;
 
 class PeriodeAkademikRequest extends FormRequest
 {
@@ -52,6 +54,46 @@ class PeriodeAkademikRequest extends FormRequest
             'reg_ulang_tutup' => ['required', 'date', 'after:reg_ulang_buka'],
             'krs_buka' => ['required', 'date'],
             'krs_tutup' => ['required', 'date', 'after:krs_buka'],
+        ];
+    }
+
+    /**
+     * Keep the registration and KRS windows near the semester they belong to.
+     *
+     * Windows may open up to 180 days before the semester starts, but must close before it ends.
+     *
+     * @return array<int, Closure(Validator): void>
+     */
+    public function after(): array
+    {
+        return [
+            function (Validator $validator): void {
+                if ($validator->errors()->isNotEmpty()) {
+                    return;
+                }
+
+                try {
+                    $mulai = Carbon::parse((string) $this->input('tgl_mulai'))->startOfDay();
+                    $selesai = Carbon::parse((string) $this->input('tgl_selesai'))->endOfDay();
+                } catch (\Throwable) {
+                    return;
+                }
+
+                $palingAwal = $mulai->copy()->subDays(180);
+
+                foreach (['reg_ulang' => 'registrasi ulang', 'krs' => 'KRS'] as $kunci => $nama) {
+                    $buka = Carbon::parse((string) $this->input("{$kunci}_buka"));
+                    $tutup = Carbon::parse((string) $this->input("{$kunci}_tutup"));
+
+                    if ($buka->lt($palingAwal)) {
+                        $validator->errors()->add("{$kunci}_buka", "Pembukaan {$nama} terlalu jauh sebelum semester dimulai (maksimal 180 hari).");
+                    }
+
+                    if ($tutup->gt($selesai)) {
+                        $validator->errors()->add("{$kunci}_tutup", "Penutupan {$nama} tidak boleh melewati tanggal selesai semester.");
+                    }
+                }
+            },
         ];
     }
 

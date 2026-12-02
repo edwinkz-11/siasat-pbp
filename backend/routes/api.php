@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\Admin\RuangController;
 use App\Http\Controllers\Api\Admin\SkalaNilaiController;
 use App\Http\Controllers\Api\Admin\TagihanController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Middleware\TolakNilaiBoolean;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -64,7 +65,7 @@ Route::middleware(['auth:sanctum', 'role:DOSEN'])
         ]))->name('session-check');
     });
 
-Route::middleware(['auth:sanctum', 'role:ADMIN'])
+Route::middleware(['auth:sanctum', 'role:ADMIN', TolakNilaiBoolean::class])
     ->prefix('admin')
     ->name('api.admin.')
     ->group(function (): void {
@@ -78,10 +79,10 @@ Route::middleware(['auth:sanctum', 'role:ADMIN'])
             ->group(function (): void {
                 Route::get('/', 'index')->name('index');
                 Route::post('/', 'store')->name('store');
-                Route::put('/{idPeriode}', 'update')->whereNumber('idPeriode')->name('update');
-                Route::post('/{idPeriode}/aktifkan', 'activate')->whereNumber('idPeriode')->name('activate');
-                Route::post('/{idPeriode}/nonaktifkan', 'deactivate')->whereNumber('idPeriode')->name('deactivate');
-                Route::delete('/{idPeriode}', 'destroy')->whereNumber('idPeriode')->name('destroy');
+                Route::put('/{idPeriode}', 'update')->where('idPeriode', '[0-9]{1,18}')->name('update');
+                Route::post('/{idPeriode}/aktifkan', 'activate')->where('idPeriode', '[0-9]{1,18}')->name('activate');
+                Route::post('/{idPeriode}/nonaktifkan', 'deactivate')->where('idPeriode', '[0-9]{1,18}')->name('deactivate');
+                Route::delete('/{idPeriode}', 'destroy')->where('idPeriode', '[0-9]{1,18}')->name('destroy');
             });
 
         Route::prefix('fakultas')
@@ -90,8 +91,8 @@ Route::middleware(['auth:sanctum', 'role:ADMIN'])
             ->group(function (): void {
                 Route::get('/', 'index')->name('index');
                 Route::post('/', 'store')->name('store');
-                Route::put('/{idFakultas}', 'update')->whereNumber('idFakultas')->name('update');
-                Route::delete('/{idFakultas}', 'destroy')->whereNumber('idFakultas')->name('destroy');
+                Route::put('/{idFakultas}', 'update')->where('idFakultas', '[0-9]{1,18}')->name('update');
+                Route::delete('/{idFakultas}', 'destroy')->where('idFakultas', '[0-9]{1,18}')->name('destroy');
             });
 
         Route::prefix('prodi')
@@ -100,8 +101,8 @@ Route::middleware(['auth:sanctum', 'role:ADMIN'])
             ->group(function (): void {
                 Route::get('/', 'index')->name('index');
                 Route::post('/', 'store')->name('store');
-                Route::put('/{idProdi}', 'update')->whereNumber('idProdi')->name('update');
-                Route::delete('/{idProdi}', 'destroy')->whereNumber('idProdi')->name('destroy');
+                Route::put('/{idProdi}', 'update')->where('idProdi', '[0-9]{1,18}')->name('update');
+                Route::delete('/{idProdi}', 'destroy')->where('idProdi', '[0-9]{1,18}')->name('destroy');
             });
 
         Route::prefix('matakuliah')
@@ -120,8 +121,8 @@ Route::middleware(['auth:sanctum', 'role:ADMIN'])
             ->group(function (): void {
                 Route::get('/', 'index')->name('index');
                 Route::post('/', 'store')->name('store');
-                Route::put('/{idRuang}', 'update')->whereNumber('idRuang')->name('update');
-                Route::delete('/{idRuang}', 'destroy')->whereNumber('idRuang')->name('destroy');
+                Route::put('/{idRuang}', 'update')->where('idRuang', '[0-9]{1,18}')->name('update');
+                Route::delete('/{idRuang}', 'destroy')->where('idRuang', '[0-9]{1,18}')->name('destroy');
             });
 
         Route::prefix('skala-nilai')
@@ -141,11 +142,11 @@ Route::middleware(['auth:sanctum', 'role:ADMIN'])
                 Route::get('/', 'index')->name('index');
                 Route::get('/usulan', 'usulan')->name('usulan');
                 Route::post('/', 'store')->name('store');
-                Route::get('/{idTagihan}', 'show')->whereNumber('idTagihan')->name('show');
-                Route::put('/{idTagihan}', 'update')->whereNumber('idTagihan')->name('update');
-                Route::post('/{idTagihan}/va', 'terbitkanVa')->whereNumber('idTagihan')->name('va');
-                Route::post('/{idTagihan}/pembayaran', 'catatPembayaran')->whereNumber('idTagihan')->name('pembayaran');
-                Route::post('/{idTagihan}/batalkan', 'batalkan')->whereNumber('idTagihan')->name('batalkan');
+                Route::get('/{idTagihan}', 'show')->where('idTagihan', '[0-9]{1,18}')->name('show');
+                Route::put('/{idTagihan}', 'update')->where('idTagihan', '[0-9]{1,18}')->name('update');
+                Route::post('/{idTagihan}/va', 'terbitkanVa')->where('idTagihan', '[0-9]{1,18}')->name('va');
+                Route::post('/{idTagihan}/pembayaran', 'catatPembayaran')->where('idTagihan', '[0-9]{1,18}')->name('pembayaran');
+                Route::post('/{idTagihan}/batalkan', 'batalkan')->where('idTagihan', '[0-9]{1,18}')->name('batalkan');
             });
 
         Route::prefix('kategori-keaktifan')
@@ -154,8 +155,8 @@ Route::middleware(['auth:sanctum', 'role:ADMIN'])
             ->group(function (): void {
                 Route::get('/', 'index')->name('index');
                 Route::post('/', 'store')->name('store');
-                Route::put('/{idKategori}', 'update')->whereNumber('idKategori')->name('update');
-                Route::delete('/{idKategori}', 'destroy')->whereNumber('idKategori')->name('destroy');
+                Route::put('/{idKategori}', 'update')->where('idKategori', '[0-9]{1,18}')->name('update');
+                Route::delete('/{idKategori}', 'destroy')->where('idKategori', '[0-9]{1,18}')->name('destroy');
             });
 
         Route::prefix('keaktifan')
@@ -164,8 +165,8 @@ Route::middleware(['auth:sanctum', 'role:ADMIN'])
             ->group(function (): void {
                 Route::get('/', 'index')->name('index');
                 Route::post('/', 'store')->name('store');
-                Route::put('/{idKeaktifan}', 'update')->whereNumber('idKeaktifan')->name('update');
-                Route::delete('/{idKeaktifan}', 'destroy')->whereNumber('idKeaktifan')->name('destroy');
+                Route::put('/{idKeaktifan}', 'update')->where('idKeaktifan', '[0-9]{1,18}')->name('update');
+                Route::delete('/{idKeaktifan}', 'destroy')->where('idKeaktifan', '[0-9]{1,18}')->name('destroy');
             });
 
         Route::prefix('administrasi')
@@ -202,10 +203,10 @@ Route::middleware(['auth:sanctum', 'role:ADMIN'])
             ->group(function (): void {
                 Route::get('/', 'index')->name('index');
                 Route::post('/', 'store')->name('store');
-                Route::post('/{idAkun}/aktifkan', 'activate')->whereNumber('idAkun')->name('activate');
-                Route::post('/{idAkun}/nonaktifkan', 'deactivate')->whereNumber('idAkun')->name('deactivate');
-                Route::post('/{idAkun}/reset-password', 'resetPassword')->whereNumber('idAkun')->name('reset-password');
-                Route::delete('/{idAkun}', 'destroy')->whereNumber('idAkun')->name('destroy');
+                Route::post('/{idAkun}/aktifkan', 'activate')->where('idAkun', '[0-9]{1,18}')->name('activate');
+                Route::post('/{idAkun}/nonaktifkan', 'deactivate')->where('idAkun', '[0-9]{1,18}')->name('deactivate');
+                Route::post('/{idAkun}/reset-password', 'resetPassword')->where('idAkun', '[0-9]{1,18}')->name('reset-password');
+                Route::delete('/{idAkun}', 'destroy')->where('idAkun', '[0-9]{1,18}')->name('destroy');
             });
 
         Route::prefix('kelas')
@@ -214,7 +215,7 @@ Route::middleware(['auth:sanctum', 'role:ADMIN'])
             ->group(function (): void {
                 Route::get('/', 'index')->name('index');
                 Route::post('/', 'store')->name('store');
-                Route::put('/{idKelas}', 'update')->whereNumber('idKelas')->name('update');
-                Route::delete('/{idKelas}', 'destroy')->whereNumber('idKelas')->name('destroy');
+                Route::put('/{idKelas}', 'update')->where('idKelas', '[0-9]{1,18}')->name('update');
+                Route::delete('/{idKelas}', 'destroy')->where('idKelas', '[0-9]{1,18}')->name('destroy');
             });
     });
