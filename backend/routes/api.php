@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\Admin\AkunController;
 use App\Http\Controllers\Api\Admin\DosenController;
 use App\Http\Controllers\Api\Admin\FakultasController;
+use App\Http\Controllers\Api\Admin\KelasController;
 use App\Http\Controllers\Api\Admin\MahasiswaController;
 use App\Http\Controllers\Api\Admin\MatakuliahController;
 use App\Http\Controllers\Api\Admin\PeriodeAkademikController;
@@ -159,5 +160,15 @@ Route::middleware(['auth:sanctum', 'role:ADMIN'])
                 Route::post('/{idAkun}/nonaktifkan', 'deactivate')->whereNumber('idAkun')->name('deactivate');
                 Route::post('/{idAkun}/reset-password', 'resetPassword')->whereNumber('idAkun')->name('reset-password');
                 Route::delete('/{idAkun}', 'destroy')->whereNumber('idAkun')->name('destroy');
+            });
+
+        Route::prefix('kelas')
+            ->name('kelas.')
+            ->controller(KelasController::class)
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::put('/{idKelas}', 'update')->whereNumber('idKelas')->name('update');
+                Route::delete('/{idKelas}', 'destroy')->whereNumber('idKelas')->name('destroy');
             });
     });

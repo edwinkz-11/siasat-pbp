@@ -1,5 +1,6 @@
 import AkunPenggunaPage from "../../pages/admin/AkunPenggunaPage";
 import DataMasterPage from "../../pages/admin/DataMasterPage";
+import KelasJadwalPage from "../../pages/admin/KelasJadwalPage";
 import PeriodeAkademikPage from "../../pages/admin/PeriodeAkademikPage";
 import PlaceholderPage from "../../pages/PlaceholderPage";
 
@@ -24,6 +25,13 @@ const adminModules = [
     icon: "period",
     group: GROUP,
     element: <PeriodeAkademikPage />,
+  },
+  {
+    path: "kelas",
+    label: "Kelas dan Jadwal",
+    icon: "classroom",
+    group: GROUP,
+    element: <KelasJadwalPage />,
   },
   {
     path: "akun",
