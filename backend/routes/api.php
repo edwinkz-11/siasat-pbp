@@ -1,8 +1,11 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\AdministrasiController;
 use App\Http\Controllers\Api\Admin\AkunController;
 use App\Http\Controllers\Api\Admin\DosenController;
 use App\Http\Controllers\Api\Admin\FakultasController;
+use App\Http\Controllers\Api\Admin\KategoriKeaktifanController;
+use App\Http\Controllers\Api\Admin\KeaktifanController;
 use App\Http\Controllers\Api\Admin\KelasController;
 use App\Http\Controllers\Api\Admin\MahasiswaController;
 use App\Http\Controllers\Api\Admin\MatakuliahController;
@@ -10,6 +13,7 @@ use App\Http\Controllers\Api\Admin\PeriodeAkademikController;
 use App\Http\Controllers\Api\Admin\ProdiController;
 use App\Http\Controllers\Api\Admin\RuangController;
 use App\Http\Controllers\Api\Admin\SkalaNilaiController;
+use App\Http\Controllers\Api\Admin\TagihanController;
 use App\Http\Controllers\Api\AuthController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -128,6 +132,48 @@ Route::middleware(['auth:sanctum', 'role:ADMIN'])
                 Route::post('/', 'store')->name('store');
                 Route::put('/{nilaiHuruf}', 'update')->where('nilaiHuruf', '[A-Za-z]{1,2}')->name('update');
                 Route::delete('/{nilaiHuruf}', 'destroy')->where('nilaiHuruf', '[A-Za-z]{1,2}')->name('destroy');
+            });
+
+        Route::prefix('tagihan')
+            ->name('tagihan.')
+            ->controller(TagihanController::class)
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::get('/usulan', 'usulan')->name('usulan');
+                Route::post('/', 'store')->name('store');
+                Route::get('/{idTagihan}', 'show')->whereNumber('idTagihan')->name('show');
+                Route::put('/{idTagihan}', 'update')->whereNumber('idTagihan')->name('update');
+                Route::post('/{idTagihan}/va', 'terbitkanVa')->whereNumber('idTagihan')->name('va');
+                Route::post('/{idTagihan}/pembayaran', 'catatPembayaran')->whereNumber('idTagihan')->name('pembayaran');
+                Route::post('/{idTagihan}/batalkan', 'batalkan')->whereNumber('idTagihan')->name('batalkan');
+            });
+
+        Route::prefix('kategori-keaktifan')
+            ->name('kategori-keaktifan.')
+            ->controller(KategoriKeaktifanController::class)
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::put('/{idKategori}', 'update')->whereNumber('idKategori')->name('update');
+                Route::delete('/{idKategori}', 'destroy')->whereNumber('idKategori')->name('destroy');
+            });
+
+        Route::prefix('keaktifan')
+            ->name('keaktifan.')
+            ->controller(KeaktifanController::class)
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::put('/{idKeaktifan}', 'update')->whereNumber('idKeaktifan')->name('update');
+                Route::delete('/{idKeaktifan}', 'destroy')->whereNumber('idKeaktifan')->name('destroy');
+            });
+
+        Route::prefix('administrasi')
+            ->name('administrasi.')
+            ->controller(AdministrasiController::class)
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::get('/{nim}', 'show')->where('nim', '[A-Za-z0-9]+')->name('show');
             });
 
         Route::prefix('dosen')

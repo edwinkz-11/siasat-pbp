@@ -1,8 +1,10 @@
 import AkunPenggunaPage from "../../pages/admin/AkunPenggunaPage";
+import DataAdministrasiPage from "../../pages/admin/DataAdministrasiPage";
 import DataMasterPage from "../../pages/admin/DataMasterPage";
+import KeaktifanPage from "../../pages/admin/KeaktifanPage";
 import KelasJadwalPage from "../../pages/admin/KelasJadwalPage";
 import PeriodeAkademikPage from "../../pages/admin/PeriodeAkademikPage";
-import PlaceholderPage from "../../pages/PlaceholderPage";
+import TagihanPage from "../../pages/admin/TagihanPage";
 
 /**
  * Daftar fitur untuk role ADMIN. Satu entri = satu menu sidebar + satu rute /admin/<path>.
@@ -41,11 +43,25 @@ const adminModules = [
     element: <AkunPenggunaPage />,
   },
   {
+    path: "keaktifan",
+    label: "Keaktifan",
+    icon: "activity",
+    group: GROUP,
+    element: <KeaktifanPage />,
+  },
+  {
+    path: "administrasi",
+    label: "Data Administrasi",
+    icon: "file",
+    group: GROUP,
+    element: <DataAdministrasiPage />,
+  },
+  {
     path: "tagihan",
     label: "Tagihan",
     icon: "billing",
     group: GROUP,
-    element: <PlaceholderPage title="Tagihan" icon="billing" />,
+    element: <TagihanPage />,
   },
 ];
 
