@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
-import { getRoleHomePath } from "../../routes/roleHomePath";
-import { roleLabels, roleModules } from "../../routes/modules";
+import { roleLabels } from "../../routes/modules";
+import { buildNavSections } from "../../routes/navigation";
 import "../../styles/tokens.css";
 import "../../styles/layout.css";
 import Sidebar from "./Sidebar";
@@ -34,30 +34,24 @@ function AppShell() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isMenuOpen]);
 
-  const basePath = getRoleHomePath(akun.role);
-  const modules = roleModules[akun.role] ?? [];
-  const navItems = [
-    { to: basePath, label: "Dashboard", icon: "home", end: true },
-    ...modules.map((module) => ({
-      to: `${basePath}/${module.path}`,
-      label: module.label,
-      icon: module.icon,
-    })),
-  ];
+  const sections = buildNavSections(akun.role);
 
-  // Dashboard ada di urutan pertama dan cocok dengan semua path, jadi cari dari belakang
+  // Home ada di urutan pertama dan cocok dengan semua path, jadi cari dari belakang
   // supaya menu yang paling spesifik yang dipakai sebagai judul.
   const activeTitle =
-    [...navItems]
+    sections
+      .flatMap((section) => section.items)
       .reverse()
       .find(
         (item) => pathname === item.to || pathname.startsWith(`${item.to}/`),
-      )?.label ?? "Dashboard";
+      )?.label ?? "Home";
 
   const displayName =
     akun.profil?.nama ?? akun.profil?.nama_dosen ?? akun.username;
 
   async function handleLogout() {
+    setIsMenuOpen(false);
+
     try {
       await logout();
     } catch {
@@ -70,10 +64,11 @@ function AppShell() {
   return (
     <div className="app-shell">
       <Sidebar
-        items={navItems}
+        sections={sections}
         roleLabel={roleLabels[akun.role]}
         isOpen={isMenuOpen}
         onNavigate={() => setIsMenuOpen(false)}
+        onLogout={handleLogout}
       />
       <div
         className={`app-backdrop${isMenuOpen ? " is-open" : ""}`}
@@ -88,7 +83,6 @@ function AppShell() {
           roleLabel={roleLabels[akun.role]}
           isMenuOpen={isMenuOpen}
           onMenuToggle={() => setIsMenuOpen((open) => !open)}
-          onLogout={handleLogout}
         />
         <main className="app-content">
           <Outlet />
