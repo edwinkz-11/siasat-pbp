@@ -6,6 +6,7 @@ const STATUS_TONES = {
     "LUNAS",
     "TERBAYAR",
     "HADIR",
+    "DIBUKA",
   ],
   warning: [
     "DIAJUKAN",
