@@ -48,3 +48,14 @@ function something()
 {
     // ..
 }
+
+/**
+ * Log in with a demo account (password123) and return its Sanctum bearer token.
+ */
+function loginAs(string $username): string
+{
+    return test()->postJson('/api/auth/login', [
+        'username' => $username,
+        'password' => 'password123',
+    ])->assertOk()->json('token');
+}

@@ -26,14 +26,6 @@ function validPeriodePayload(array $overrides = []): array
     ], $overrides);
 }
 
-function loginAs(string $username): string
-{
-    return test()->postJson('/api/auth/login', [
-        'username' => $username,
-        'password' => 'password123',
-    ])->assertOk()->json('token');
-}
-
 beforeEach(function (): void {
     Storage::fake('local');
     $this->seed(SiasatDemoSeeder::class);

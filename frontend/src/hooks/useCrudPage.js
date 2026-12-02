@@ -85,6 +85,17 @@ function useCrudPage({
     const { name, value } = event.target;
 
     setValues((current) => ({ ...current, [name]: value }));
+    setFieldErrors((current) => {
+      if (!current[name]) {
+        return current;
+      }
+
+      const next = { ...current };
+
+      delete next[name];
+
+      return next;
+    });
   }
 
   async function handleSubmit(event) {
