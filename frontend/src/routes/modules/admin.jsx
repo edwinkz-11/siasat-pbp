@@ -1,3 +1,4 @@
+import DataMasterPage from "../../pages/admin/DataMasterPage";
 import PeriodeAkademikPage from "../../pages/admin/PeriodeAkademikPage";
 import PlaceholderPage from "../../pages/PlaceholderPage";
 
@@ -14,7 +15,7 @@ const adminModules = [
     label: "Data Master",
     icon: "master-data",
     group: GROUP,
-    element: <PlaceholderPage title="Data Master" icon="master-data" />,
+    element: <DataMasterPage />,
   },
   {
     path: "periode",

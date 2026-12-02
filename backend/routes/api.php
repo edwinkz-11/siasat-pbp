@@ -1,6 +1,8 @@
 <?php
 
+use App\Http\Controllers\Api\Admin\FakultasController;
 use App\Http\Controllers\Api\Admin\PeriodeAkademikController;
+use App\Http\Controllers\Api\Admin\ProdiController;
 use App\Http\Controllers\Api\AuthController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -69,5 +71,25 @@ Route::middleware(['auth:sanctum', 'role:ADMIN'])
                 Route::post('/{idPeriode}/aktifkan', 'activate')->whereNumber('idPeriode')->name('activate');
                 Route::post('/{idPeriode}/nonaktifkan', 'deactivate')->whereNumber('idPeriode')->name('deactivate');
                 Route::delete('/{idPeriode}', 'destroy')->whereNumber('idPeriode')->name('destroy');
+            });
+
+        Route::prefix('fakultas')
+            ->name('fakultas.')
+            ->controller(FakultasController::class)
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::put('/{idFakultas}', 'update')->whereNumber('idFakultas')->name('update');
+                Route::delete('/{idFakultas}', 'destroy')->whereNumber('idFakultas')->name('destroy');
+            });
+
+        Route::prefix('prodi')
+            ->name('prodi.')
+            ->controller(ProdiController::class)
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::put('/{idProdi}', 'update')->whereNumber('idProdi')->name('update');
+                Route::delete('/{idProdi}', 'destroy')->whereNumber('idProdi')->name('destroy');
             });
     });
