@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\PembayaranRequest;
 use App\Http\Requests\Admin\TagihanRequest;
 use App\Http\Requests\Admin\VirtualAccountRequest;
+use App\Support\Pencarian;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -28,6 +29,16 @@ class TagihanController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $request->validate([
+            'id_periode' => ['nullable', 'integer', 'min:1', 'max:999999999'],
+            'status' => ['nullable', 'in:BELUM_LUNAS,LUNAS,BATAL'],
+            'jenis' => ['nullable', 'in:'.implode(',', array_keys(self::KODE_JENIS))],
+            'q' => ['nullable', 'string', 'max:100'],
+        ], [
+            'status.in' => 'Filter status tidak dikenal.',
+            'jenis.in' => 'Filter jenis tidak dikenal.',
+        ]);
+
         $this->kedaluwarsakanVa();
 
         $query = $this->tagihanQuery()
@@ -44,10 +55,7 @@ class TagihanController extends Controller
         }
 
         if ($request->filled('q')) {
-            $kata = '%'.trim((string) $request->input('q')).'%';
-            $query->where(function (Builder $where) use ($kata): void {
-                $where->where('mahasiswa.nim', 'like', $kata)->orWhere('mahasiswa.nama', 'like', $kata);
-            });
+            Pencarian::mahasiswa($query, (string) $request->input('q'));
         }
 
         $rows = $query->get();

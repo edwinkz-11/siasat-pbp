@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\KeaktifanRequest;
+use App\Support\Pencarian;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,11 @@ class KeaktifanController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
+        $request->validate([
+            'id_kategori' => ['nullable', 'integer', 'min:1', 'max:999999999'],
+            'q' => ['nullable', 'string', 'max:100'],
+        ]);
+
         $query = $this->keaktifanQuery()
             ->orderByDesc('keaktifan_mahasiswa.tanggal_kegiatan')
             ->orderByDesc('keaktifan_mahasiswa.id_keaktifan');
@@ -26,10 +32,7 @@ class KeaktifanController extends Controller
         }
 
         if ($request->filled('q')) {
-            $kata = '%'.trim((string) $request->input('q')).'%';
-            $query->where(function (Builder $where) use ($kata): void {
-                $where->where('mahasiswa.nim', 'like', $kata)->orWhere('mahasiswa.nama', 'like', $kata);
-            });
+            Pencarian::mahasiswa($query, (string) $request->input('q'));
         }
 
         $rows = $query->get()->map(fn (object $row): array => $this->formatKeaktifan($row))->all();
