@@ -1,4 +1,3 @@
-import { useEffect, useState } from "react";
 import {
   activatePeriodeRequest,
   createPeriodeRequest,
@@ -7,11 +6,20 @@ import {
   listPeriodeRequest,
   updatePeriodeRequest,
 } from "../../api/periode";
-import Icon from "../../components/ui/Icon";
+import Alert from "../../components/ui/Alert";
+import ConfirmableActions from "../../components/ui/ConfirmableActions";
+import DataTable from "../../components/ui/DataTable";
+import EmptyState from "../../components/ui/EmptyState";
+import FormCard from "../../components/ui/FormCard";
+import FormField from "../../components/ui/FormField";
 import PageHeader from "../../components/ui/PageHeader";
 import StatusBadge from "../../components/ui/StatusBadge";
+import useCrudPage from "../../hooks/useCrudPage";
 
-const SEMESTER_OPTIONS = ["GANJIL", "GENAP", "PENDEK"];
+const SEMESTER_OPTIONS = ["GANJIL", "GENAP", "PENDEK"].map((value) => ({
+  value,
+  label: value.charAt(0) + value.slice(1).toLowerCase(),
+}));
 
 const EMPTY_VALUES = {
   tahun_ajaran: "",
@@ -32,7 +40,12 @@ const FIELDS = [
     placeholder: "2026/2027",
     hint: "Dua tahun berurutan, misalnya 2026/2027.",
   },
-  { name: "tipe_semester", label: "Tipe semester", type: "select" },
+  {
+    name: "tipe_semester",
+    label: "Tipe semester",
+    type: "select",
+    options: SEMESTER_OPTIONS,
+  },
   { name: "tgl_mulai", label: "Tanggal mulai", type: "date" },
   { name: "tgl_selesai", label: "Tanggal selesai", type: "date" },
   {
@@ -113,346 +126,127 @@ function validate(values) {
   return errors;
 }
 
-function PeriodeField({ field, value, errors, onChange }) {
-  const id = `periode-${field.name}`;
-  const hasError = Boolean(errors?.length);
-  const describedBy = hasError ? `${id}-error` : undefined;
-
-  return (
-    <div className="app-field">
-      <label htmlFor={id}>{field.label}</label>
-      {field.type === "select" ? (
-        <select
-          id={id}
-          name={field.name}
-          value={value}
-          onChange={onChange}
-          aria-invalid={hasError}
-          aria-describedby={describedBy}
-        >
-          {SEMESTER_OPTIONS.map((option) => (
-            <option key={option} value={option}>
-              {option.charAt(0) + option.slice(1).toLowerCase()}
-            </option>
-          ))}
-        </select>
-      ) : (
-        <input
-          id={id}
-          name={field.name}
-          type={field.type}
-          placeholder={field.placeholder}
-          value={value}
-          onChange={onChange}
-          aria-invalid={hasError}
-          aria-describedby={describedBy}
-        />
-      )}
-      {field.hint && !hasError && (
-        <p className="app-field-hint">{field.hint}</p>
-      )}
-      {hasError && (
-        <p id={`${id}-error`} className="app-field-error">
-          {errors[0]}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function PeriodeForm({
-  title,
-  values,
-  fieldErrors,
-  isSubmitting,
-  onChange,
-  onSubmit,
-  onCancel,
-}) {
-  return (
-    <section className="app-card">
-      <h2 className="app-card-title">{title}</h2>
-      <form className="app-form app-form--wide" onSubmit={onSubmit} noValidate>
-        <div className="app-form-grid">
-          {FIELDS.map((field) => (
-            <PeriodeField
-              key={field.name}
-              field={field}
-              value={values[field.name]}
-              errors={fieldErrors[field.name]}
-              onChange={onChange}
-            />
-          ))}
-        </div>
-        <div className="app-form-actions">
-          <button type="submit" className="app-button" disabled={isSubmitting}>
-            {isSubmitting ? "Menyimpan..." : "Simpan periode"}
-          </button>
-          <button
-            type="button"
-            className="app-button app-button--ghost"
-            onClick={onCancel}
-            disabled={isSubmitting}
-          >
-            Batal
-          </button>
-        </div>
-      </form>
-    </section>
-  );
-}
-
-const CONFIRM_LABELS = {
-  activate: "Aktifkan periode ini?",
-  delete: "Hapus periode ini?",
-};
-
-function PeriodeRow({
-  periode,
-  pending,
-  isBusy,
-  onEdit,
-  onAskConfirm,
-  onCancelConfirm,
-  onConfirm,
-  onDeactivate,
-}) {
-  const isPending = pending?.id === periode.id_periode;
-
-  return (
-    <tr>
-      <td>
-        <strong>{periode.tahun_ajaran}</strong>
-        <span className="app-table-sub">{periode.tipe_semester}</span>
-      </td>
-      <td>
-        {formatDate(periode.tgl_mulai)}
-        <span className="app-table-sub">
-          s.d. {formatDate(periode.tgl_selesai)}
-        </span>
-      </td>
-      <td>
-        <StatusBadge status={periode.status_reg_ulang} />
-        <span className="app-table-sub">
-          {formatDateTime(periode.reg_ulang_buka)} -{" "}
-          {formatDateTime(periode.reg_ulang_tutup)}
-        </span>
-      </td>
-      <td>
-        <StatusBadge status={periode.status_krs} />
-        <span className="app-table-sub">
-          {formatDateTime(periode.krs_buka)} -{" "}
-          {formatDateTime(periode.krs_tutup)}
-        </span>
-      </td>
-      <td>
-        <StatusBadge status={periode.is_aktif ? "AKTIF" : "TIDAK_AKTIF"} />
-      </td>
-      <td>
-        {isPending ? (
-          <div className="app-row-actions">
-            <span className="app-row-confirm">
-              {CONFIRM_LABELS[pending.type]}
-            </span>
-            <button
-              type="button"
-              className={`app-button app-button--small ${
-                pending.type === "delete" ? "app-button--danger" : ""
-              }`}
-              onClick={onConfirm}
-              disabled={isBusy}
-            >
-              Ya
-            </button>
-            <button
-              type="button"
-              className="app-button app-button--small app-button--ghost"
-              onClick={onCancelConfirm}
-              disabled={isBusy}
-            >
-              Batal
-            </button>
-          </div>
-        ) : (
-          <div className="app-row-actions">
-            <button
-              type="button"
-              className="app-button app-button--small app-button--ghost"
-              onClick={() => onEdit(periode)}
-              disabled={isBusy}
-            >
-              Ubah
-            </button>
-            {periode.is_aktif ? (
-              <button
-                type="button"
-                className="app-button app-button--small app-button--ghost"
-                onClick={() => onDeactivate(periode)}
-                disabled={isBusy}
-              >
-                Nonaktifkan
-              </button>
-            ) : (
-              <>
-                <button
-                  type="button"
-                  className="app-button app-button--small"
-                  onClick={() => onAskConfirm(periode, "activate")}
-                  disabled={isBusy}
-                >
-                  Aktifkan
-                </button>
-                <button
-                  type="button"
-                  className="app-button app-button--small app-button--ghost"
-                  onClick={() => onAskConfirm(periode, "delete")}
-                  disabled={isBusy}
-                >
-                  Hapus
-                </button>
-              </>
-            )}
-          </div>
-        )}
-      </td>
-    </tr>
-  );
-}
-
 /**
  * Manajemen periode akademik oleh Admin (endpoint /api/admin/periode).
  * Hanya satu periode yang boleh aktif, dan periode yang sudah dipakai data lain tidak bisa dihapus.
  */
 function PeriodeAkademikPage() {
-  const [periodeList, setPeriodeList] = useState(null);
-  const [loadError, setLoadError] = useState("");
-  const [alert, setAlert] = useState(null);
-  const [form, setForm] = useState(null);
-  const [values, setValues] = useState(EMPTY_VALUES);
-  const [fieldErrors, setFieldErrors] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [pending, setPending] = useState(null);
-  const [isBusy, setIsBusy] = useState(false);
+  const crud = useCrudPage({
+    listRequest: listPeriodeRequest,
+    createRequest: createPeriodeRequest,
+    updateRequest: updatePeriodeRequest,
+    idKey: "id_periode",
+    emptyValues: EMPTY_VALUES,
+    toFormValues,
+    validate,
+  });
 
-  useEffect(() => {
-    let ignore = false;
-
-    listPeriodeRequest()
-      .then((response) => {
-        if (!ignore) {
-          setPeriodeList(response.data);
-        }
-      })
-      .catch((error) => {
-        if (!ignore) {
-          setLoadError(error.message);
-        }
-      });
-
-    return () => {
-      ignore = true;
-    };
-  }, []);
-
-  async function refreshList() {
-    const response = await listPeriodeRequest();
-
-    setPeriodeList(response.data);
-    setLoadError("");
-  }
-
-  function openCreateForm() {
-    setAlert(null);
-    setPending(null);
-    setFieldErrors({});
-    setValues(EMPTY_VALUES);
-    setForm({ mode: "create" });
-  }
-
-  function openEditForm(periode) {
-    setAlert(null);
-    setPending(null);
-    setFieldErrors({});
-    setValues(toFormValues(periode));
-    setForm({ mode: "edit", id: periode.id_periode });
-  }
-
-  function closeForm() {
-    setForm(null);
-    setFieldErrors({});
-  }
-
-  function handleChange(event) {
-    const { name, value } = event.target;
-
-    setValues((current) => ({ ...current, [name]: value }));
-  }
-
-  async function handleSubmit(event) {
-    event.preventDefault();
-    setAlert(null);
-
-    const clientErrors = validate(values);
-
-    if (Object.keys(clientErrors).length > 0) {
-      setFieldErrors(clientErrors);
-
-      return;
-    }
-
-    setFieldErrors({});
-    setIsSubmitting(true);
-
-    try {
-      const response =
-        form.mode === "create"
-          ? await createPeriodeRequest(values)
-          : await updatePeriodeRequest(form.id, values);
-
-      await refreshList();
-      setForm(null);
-      setAlert({ type: "success", message: response.message });
-    } catch (error) {
-      setFieldErrors(error.errors ?? {});
-      setAlert(
-        error.errors ? null : { type: "danger", message: error.message },
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
-
-  async function runAction(action) {
-    setAlert(null);
-    setIsBusy(true);
-
-    try {
-      const response = await action();
-
-      await refreshList();
-      setAlert({ type: "success", message: response.message });
-    } catch (error) {
-      setAlert({ type: "danger", message: error.message });
-    } finally {
-      setPending(null);
-      setIsBusy(false);
-    }
-  }
-
-  function handleConfirm() {
-    const request =
-      pending.type === "activate"
-        ? activatePeriodeRequest
-        : deletePeriodeRequest;
-
-    return runAction(() => request(pending.id));
-  }
-
-  function handleDeactivate(periode) {
-    return runAction(() => deactivatePeriodeRequest(periode.id_periode));
-  }
-
-  const isLoading = periodeList === null && !loadError;
+  const columns = [
+    {
+      key: "periode",
+      label: "Periode",
+      render: (periode) => (
+        <>
+          <strong>{periode.tahun_ajaran}</strong>
+          <span className="app-table-sub">{periode.tipe_semester}</span>
+        </>
+      ),
+    },
+    {
+      key: "perkuliahan",
+      label: "Perkuliahan",
+      render: (periode) => (
+        <>
+          {formatDate(periode.tgl_mulai)}
+          <span className="app-table-sub">
+            s.d. {formatDate(periode.tgl_selesai)}
+          </span>
+        </>
+      ),
+    },
+    {
+      key: "reg_ulang",
+      label: "Registrasi ulang",
+      render: (periode) => (
+        <>
+          <StatusBadge status={periode.status_reg_ulang} />
+          <span className="app-table-sub">
+            {formatDateTime(periode.reg_ulang_buka)} -{" "}
+            {formatDateTime(periode.reg_ulang_tutup)}
+          </span>
+        </>
+      ),
+    },
+    {
+      key: "krs",
+      label: "KRS",
+      render: (periode) => (
+        <>
+          <StatusBadge status={periode.status_krs} />
+          <span className="app-table-sub">
+            {formatDateTime(periode.krs_buka)} -{" "}
+            {formatDateTime(periode.krs_tutup)}
+          </span>
+        </>
+      ),
+    },
+    {
+      key: "status",
+      label: "Status",
+      render: (periode) => (
+        <StatusBadge status={periode.is_aktif ? "AKTIF" : "TIDAK_AKTIF"} />
+      ),
+    },
+    {
+      key: "aksi",
+      label: "Aksi",
+      render: (periode) => (
+        <ConfirmableActions
+          disabled={crud.isBusy}
+          actions={[
+            {
+              key: "edit",
+              label: "Ubah",
+              onClick: () => crud.openEditForm(periode),
+            },
+            ...(periode.is_aktif
+              ? [
+                  {
+                    key: "deactivate",
+                    label: "Nonaktifkan",
+                    onClick: () =>
+                      crud.runAction(() =>
+                        deactivatePeriodeRequest(periode.id_periode),
+                      ),
+                  },
+                ]
+              : [
+                  {
+                    key: "activate",
+                    label: "Aktifkan",
+                    primary: true,
+                    confirm: "Aktifkan periode ini?",
+                    onClick: () =>
+                      crud.runAction(() =>
+                        activatePeriodeRequest(periode.id_periode),
+                      ),
+                  },
+                  {
+                    key: "delete",
+                    label: "Hapus",
+                    danger: true,
+                    confirm: "Hapus periode ini?",
+                    onClick: () =>
+                      crud.runAction(() =>
+                        deletePeriodeRequest(periode.id_periode),
+                      ),
+                  },
+                ]),
+          ]}
+        />
+      ),
+    },
+  ];
 
   return (
     <div className="app-stack">
@@ -465,92 +259,56 @@ function PeriodeAkademikPage() {
         <button
           type="button"
           className="app-button"
-          onClick={openCreateForm}
-          disabled={form !== null}
+          onClick={crud.openCreateForm}
+          disabled={crud.form !== null}
         >
           Tambah periode
         </button>
       </div>
 
-      {alert && (
-        <div
-          className={`app-alert app-alert--${alert.type}`}
-          role={alert.type === "danger" ? "alert" : "status"}
+      {crud.alert && <Alert type={crud.alert.type}>{crud.alert.message}</Alert>}
+
+      {crud.form && (
+        <FormCard
+          title={
+            crud.form.mode === "create" ? "Tambah periode baru" : "Ubah periode"
+          }
+          submitLabel="Simpan periode"
+          isSubmitting={crud.isSubmitting}
+          onSubmit={crud.handleSubmit}
+          onCancel={crud.closeForm}
         >
-          {alert.message}
-        </div>
+          {FIELDS.map((field) => (
+            <FormField
+              key={field.name}
+              idPrefix="periode"
+              value={crud.values[field.name]}
+              errors={crud.fieldErrors[field.name]}
+              onChange={crud.handleChange}
+              {...field}
+            />
+          ))}
+        </FormCard>
       )}
 
-      {form && (
-        <PeriodeForm
-          title={
-            form.mode === "create" ? "Tambah periode baru" : "Ubah periode"
-          }
-          values={values}
-          fieldErrors={fieldErrors}
-          isSubmitting={isSubmitting}
-          onChange={handleChange}
-          onSubmit={handleSubmit}
-          onCancel={closeForm}
+      {crud.isLoading && <EmptyState text="Memuat data periode..." />}
+
+      {crud.loadError && <Alert>{crud.loadError}</Alert>}
+
+      {crud.items?.length === 0 && (
+        <EmptyState
+          icon="period"
+          title="Belum ada periode akademik"
+          text="Klik Tambah periode untuk membuat periode pertama."
         />
       )}
 
-      {isLoading && (
-        <section className="app-card app-empty">
-          <p className="app-empty-text">Memuat data periode...</p>
-        </section>
-      )}
-
-      {loadError && (
-        <div className="app-alert app-alert--danger" role="alert">
-          {loadError}
-        </div>
-      )}
-
-      {periodeList?.length === 0 && (
-        <section className="app-card app-empty">
-          <Icon name="period" />
-          <p className="app-empty-title">Belum ada periode akademik</p>
-          <p className="app-empty-text">
-            Klik Tambah periode untuk membuat periode pertama.
-          </p>
-        </section>
-      )}
-
-      {periodeList?.length > 0 && (
-        <section className="app-card app-card--flush">
-          <div className="app-table-wrap">
-            <table className="app-table">
-              <thead>
-                <tr>
-                  <th scope="col">Periode</th>
-                  <th scope="col">Perkuliahan</th>
-                  <th scope="col">Registrasi ulang</th>
-                  <th scope="col">KRS</th>
-                  <th scope="col">Status</th>
-                  <th scope="col">Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {periodeList.map((periode) => (
-                  <PeriodeRow
-                    key={periode.id_periode}
-                    periode={periode}
-                    pending={pending}
-                    isBusy={isBusy}
-                    onEdit={openEditForm}
-                    onAskConfirm={(item, type) =>
-                      setPending({ id: item.id_periode, type })
-                    }
-                    onCancelConfirm={() => setPending(null)}
-                    onConfirm={handleConfirm}
-                    onDeactivate={handleDeactivate}
-                  />
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </section>
+      {crud.items?.length > 0 && (
+        <DataTable
+          columns={columns}
+          rows={crud.items}
+          getRowKey={(periode) => periode.id_periode}
+        />
       )}
     </div>
   );
