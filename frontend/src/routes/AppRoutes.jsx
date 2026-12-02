@@ -1,9 +1,30 @@
 import { Navigate, Route, Routes } from "react-router";
+import AppShell from "../components/layout/AppShell";
 import ProtectedRoute from "../components/routing/ProtectedRoute";
 import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
 import LoginPage from "../pages/auth/LoginPage";
 import ResetPasswordPage from "../pages/auth/ResetPasswordPage";
-import RoleHomePage from "../pages/dashboard/RoleHomePage";
+import DashboardPage from "../pages/dashboard/DashboardPage";
+import { roleModules } from "./modules";
+
+function renderRoleRoutes(role, basePath) {
+  return (
+    <Route
+      path={basePath}
+      element={
+        <ProtectedRoute allowedRoles={[role]}>
+          <AppShell />
+        </ProtectedRoute>
+      }
+    >
+      <Route index element={<DashboardPage />} />
+      {roleModules[role].map((module) => (
+        <Route key={module.path} path={module.path} element={module.element} />
+      ))}
+      <Route path="*" element={<Navigate to={basePath} replace />} />
+    </Route>
+  );
+}
 
 function AppRoutes() {
   return (
@@ -13,30 +34,9 @@ function AppRoutes() {
       <Route path="/forgot-password" element={<ForgotPasswordPage />} />
       <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-      <Route
-        path="/mahasiswa"
-        element={
-          <ProtectedRoute allowedRoles={["MAHASISWA"]}>
-            <RoleHomePage title="Portal Mahasiswa" />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/dosen"
-        element={
-          <ProtectedRoute allowedRoles={["DOSEN"]}>
-            <RoleHomePage title="Portal Dosen" />
-          </ProtectedRoute>
-        }
-      />
-      <Route
-        path="/admin"
-        element={
-          <ProtectedRoute allowedRoles={["ADMIN"]}>
-            <RoleHomePage title="Portal Admin" />
-          </ProtectedRoute>
-        }
-      />
+      {renderRoleRoutes("MAHASISWA", "/mahasiswa")}
+      {renderRoleRoutes("DOSEN", "/dosen")}
+      {renderRoleRoutes("ADMIN", "/admin")}
 
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
@@ -44,4 +44,3 @@ function AppRoutes() {
 }
 
 export default AppRoutes;
-
