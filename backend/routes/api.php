@@ -1,8 +1,11 @@
 <?php
 
 use App\Http\Controllers\Api\Admin\FakultasController;
+use App\Http\Controllers\Api\Admin\MatakuliahController;
 use App\Http\Controllers\Api\Admin\PeriodeAkademikController;
 use App\Http\Controllers\Api\Admin\ProdiController;
+use App\Http\Controllers\Api\Admin\RuangController;
+use App\Http\Controllers\Api\Admin\SkalaNilaiController;
 use App\Http\Controllers\Api\AuthController;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -91,5 +94,35 @@ Route::middleware(['auth:sanctum', 'role:ADMIN'])
                 Route::post('/', 'store')->name('store');
                 Route::put('/{idProdi}', 'update')->whereNumber('idProdi')->name('update');
                 Route::delete('/{idProdi}', 'destroy')->whereNumber('idProdi')->name('destroy');
+            });
+
+        Route::prefix('matakuliah')
+            ->name('matakuliah.')
+            ->controller(MatakuliahController::class)
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::put('/{kodeMk}', 'update')->where('kodeMk', '[A-Za-z0-9]+')->name('update');
+                Route::delete('/{kodeMk}', 'destroy')->where('kodeMk', '[A-Za-z0-9]+')->name('destroy');
+            });
+
+        Route::prefix('ruang')
+            ->name('ruang.')
+            ->controller(RuangController::class)
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::put('/{idRuang}', 'update')->whereNumber('idRuang')->name('update');
+                Route::delete('/{idRuang}', 'destroy')->whereNumber('idRuang')->name('destroy');
+            });
+
+        Route::prefix('skala-nilai')
+            ->name('skala-nilai.')
+            ->controller(SkalaNilaiController::class)
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::post('/', 'store')->name('store');
+                Route::put('/{nilaiHuruf}', 'update')->where('nilaiHuruf', '[A-Za-z]{1,2}')->name('update');
+                Route::delete('/{nilaiHuruf}', 'destroy')->where('nilaiHuruf', '[A-Za-z]{1,2}')->name('destroy');
             });
     });

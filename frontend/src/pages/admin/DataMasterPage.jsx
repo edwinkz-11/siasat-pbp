@@ -2,7 +2,10 @@ import { useSearchParams } from "react-router";
 import PageHeader from "../../components/ui/PageHeader";
 import Tabs from "../../components/ui/Tabs";
 import FakultasPanel from "./data-master/FakultasPanel";
+import MatakuliahPanel from "./data-master/MatakuliahPanel";
 import ProdiPanel from "./data-master/ProdiPanel";
+import RuangPanel from "./data-master/RuangPanel";
+import SkalaNilaiPanel from "./data-master/SkalaNilaiPanel";
 
 /**
  * Tab Data Master. Tambahkan tab baru di sini saat panelnya selesai dibuat.
@@ -11,6 +14,9 @@ import ProdiPanel from "./data-master/ProdiPanel";
 const TABS = [
   { key: "fakultas", label: "Fakultas" },
   { key: "prodi", label: "Program Studi" },
+  { key: "matakuliah", label: "Mata Kuliah" },
+  { key: "ruang", label: "Ruang" },
+  { key: "skala-nilai", label: "Skala Nilai" },
 ];
 
 function DataMasterPage() {
@@ -36,6 +42,9 @@ function DataMasterPage() {
 
       {activeKey === "fakultas" && <FakultasPanel />}
       {activeKey === "prodi" && <ProdiPanel />}
+      {activeKey === "matakuliah" && <MatakuliahPanel />}
+      {activeKey === "ruang" && <RuangPanel />}
+      {activeKey === "skala-nilai" && <SkalaNilaiPanel />}
     </div>
   );
 }
