@@ -1,3 +1,4 @@
+import AkunPenggunaPage from "../../pages/admin/AkunPenggunaPage";
 import DataMasterPage from "../../pages/admin/DataMasterPage";
 import PeriodeAkademikPage from "../../pages/admin/PeriodeAkademikPage";
 import PlaceholderPage from "../../pages/PlaceholderPage";
@@ -29,7 +30,7 @@ const adminModules = [
     label: "Akun Pengguna",
     icon: "users",
     group: GROUP,
-    element: <PlaceholderPage title="Akun Pengguna" icon="users" />,
+    element: <AkunPenggunaPage />,
   },
   {
     path: "tagihan",
