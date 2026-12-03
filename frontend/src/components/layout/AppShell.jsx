@@ -1,20 +1,19 @@
 import { useEffect, useState } from "react";
-import { Outlet, useLocation, useNavigate } from "react-router";
+import { Outlet, useNavigate } from "react-router";
 import { useAuth } from "../../hooks/useAuth";
 import { roleLabels } from "../../routes/modules";
-import { buildNavSections } from "../../routes/navigation";
+import { buildNavItems } from "../../routes/navigation";
 import "../../styles/tokens.css";
 import "../../styles/layout.css";
 import Sidebar from "./Sidebar";
 import Topbar from "./Topbar";
 
 /**
- * Kerangka halaman setelah login: sidebar sesuai role, topbar, dan area konten (Outlet).
+ * Kerangka halaman setelah login: topbar penuh, sidebar sesuai role, dan area konten (Outlet).
  * Halaman fitur cukup didaftarkan di routes/modules/<role>.jsx, menu dibuat otomatis.
  */
 function AppShell() {
   const navigate = useNavigate();
-  const { pathname } = useLocation();
   const { akun, logout } = useAuth();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
 
@@ -34,17 +33,7 @@ function AppShell() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [isMenuOpen]);
 
-  const sections = buildNavSections(akun.role);
-
-  // Home ada di urutan pertama dan cocok dengan semua path, jadi cari dari belakang
-  // supaya menu yang paling spesifik yang dipakai sebagai judul.
-  const activeTitle =
-    sections
-      .flatMap((section) => section.items)
-      .reverse()
-      .find(
-        (item) => pathname === item.to || pathname.startsWith(`${item.to}/`),
-      )?.label ?? "Home";
+  const items = buildNavItems(akun.role);
 
   const displayName =
     akun.profil?.nama ?? akun.profil?.nama_dosen ?? akun.username;
@@ -63,12 +52,18 @@ function AppShell() {
 
   return (
     <div className="app-shell">
-      <Sidebar
-        sections={sections}
+      <Topbar
+        displayName={displayName}
         roleLabel={roleLabels[akun.role]}
+        isMenuOpen={isMenuOpen}
+        onMenuToggle={() => setIsMenuOpen((open) => !open)}
+        onLogout={handleLogout}
+      />
+
+      <Sidebar
+        items={items}
         isOpen={isMenuOpen}
         onNavigate={() => setIsMenuOpen(false)}
-        onLogout={handleLogout}
       />
       <div
         className={`app-backdrop${isMenuOpen ? " is-open" : ""}`}
@@ -76,18 +71,9 @@ function AppShell() {
         aria-hidden="true"
       />
 
-      <div className="app-main">
-        <Topbar
-          title={activeTitle}
-          displayName={displayName}
-          roleLabel={roleLabels[akun.role]}
-          isMenuOpen={isMenuOpen}
-          onMenuToggle={() => setIsMenuOpen((open) => !open)}
-        />
-        <main className="app-content">
-          <Outlet />
-        </main>
-      </div>
+      <main className="app-content">
+        <Outlet />
+      </main>
     </div>
   );
 }

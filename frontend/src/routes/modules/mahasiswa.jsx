@@ -16,13 +16,6 @@ const mahasiswaModules = [
     element: <PlaceholderPage title="Registrasi Ulang" icon="registration" />,
   },
   {
-    path: "tagihan",
-    label: "Tagihan",
-    icon: "billing",
-    group: GROUP,
-    element: <PlaceholderPage title="Tagihan" icon="billing" />,
-  },
-  {
     path: "registrasi-matakuliah",
     label: "Registrasi Matakuliah",
     icon: "course-registration",
@@ -42,6 +35,13 @@ const mahasiswaModules = [
     element: <PlaceholderPage title="Kartu Studi" icon="study-card" />,
   },
   {
+    path: "hasil-studi",
+    label: "Hasil Studi",
+    icon: "results",
+    group: GROUP,
+    element: <PlaceholderPage title="Hasil Studi" icon="results" />,
+  },
+  {
     path: "jadwal",
     label: "Jadwal Kuliah",
     icon: "schedule",
@@ -49,11 +49,11 @@ const mahasiswaModules = [
     element: <PlaceholderPage title="Jadwal Kuliah" icon="schedule" />,
   },
   {
-    path: "hasil-studi",
-    label: "Hasil Studi",
-    icon: "results",
+    path: "unduh-jadwal",
+    label: "Unduh Jadwal",
+    icon: "download",
     group: GROUP,
-    element: <PlaceholderPage title="Hasil Studi" icon="results" />,
+    element: <PlaceholderPage title="Unduh Jadwal" icon="download" />,
   },
   {
     path: "transkrip",
@@ -63,11 +63,25 @@ const mahasiswaModules = [
     element: <PlaceholderPage title="Transkrip Nilai" icon="transcript" />,
   },
   {
+    path: "tagihan",
+    label: "Tagihan",
+    icon: "billing",
+    group: GROUP,
+    element: <PlaceholderPage title="Tagihan" icon="billing" />,
+  },
+  {
+    path: "rekap-pembayaran",
+    label: "Rekap Pembayaran",
+    icon: "payment-recap",
+    group: GROUP,
+    element: <PlaceholderPage title="Rekap Pembayaran" icon="payment-recap" />,
+  },
+  {
     path: "keaktifan",
     label: "Keaktifan Mahasiswa",
-    icon: "activity",
+    icon: "star",
     group: GROUP,
-    element: <PlaceholderPage title="Keaktifan Mahasiswa" icon="activity" />,
+    element: <PlaceholderPage title="Keaktifan Mahasiswa" icon="star" />,
   },
 ];
 
