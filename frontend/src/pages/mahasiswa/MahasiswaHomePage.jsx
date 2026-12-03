@@ -5,6 +5,7 @@ import {
 } from "../../api/mahasiswa-home";
 import Alert from "../../components/ui/Alert";
 import EmptyState from "../../components/ui/EmptyState";
+import MahasiswaPageShell from "../../components/mahasiswa/MahasiswaPageShell";
 import "./MahasiswaHomePage.css";
 
 const BANK_OPTIONS = [
@@ -102,18 +103,6 @@ function toFormValues(dataAdministrasi) {
     atas_nama_rekening: dataAdministrasi.atas_nama_rekening ?? "",
     hubungan_pemilik_rekening: dataAdministrasi.hubungan_pemilik_rekening ?? "",
   };
-}
-
-function formatPeriode(periode) {
-  if (!periode) {
-    return null;
-  }
-
-  const semester =
-    periode.tipe_semester.charAt(0) +
-    periode.tipe_semester.slice(1).toLowerCase();
-
-  return `${semester} ${periode.tahun_ajaran}`;
 }
 
 function validateForm(values) {
@@ -219,31 +208,19 @@ function MahasiswaHomePage() {
 
   if (isLoading) {
     return (
-      <div className="mhs-home">
-        <div className="mhs-body">
-          <EmptyState text="Memuat beranda mahasiswa..." />
-        </div>
-      </div>
+      <MahasiswaPageShell>
+        <EmptyState text="Memuat beranda mahasiswa..." />
+      </MahasiswaPageShell>
     );
   }
 
   if (loadError || !home) {
     return (
-      <div className="mhs-home">
-        <div className="mhs-body">
-          <Alert>{loadError || "Data beranda tidak tersedia."}</Alert>
-        </div>
-      </div>
+      <MahasiswaPageShell>
+        <Alert>{loadError || "Data beranda tidak tersedia."}</Alert>
+      </MahasiswaPageShell>
     );
   }
-
-  const periodeLabel = formatPeriode(home.periode_aktif);
-  const semesterLine = [
-    home.semester_ke != null ? `Semester ${home.semester_ke}` : null,
-    periodeLabel,
-  ]
-    .filter(Boolean)
-    .join(" · ");
 
   const progressPercent =
     home.sks_min_lulus > 0
@@ -251,32 +228,8 @@ function MahasiswaHomePage() {
       : 0;
 
   return (
-    <div className="mhs-home">
-      <section className="mhs-banner" aria-label="Ringkasan mahasiswa">
-        <div className="mhs-banner-inner">
-          <p className="mhs-banner-identity">
-            <strong>
-              {home.nim} – {home.nama}
-            </strong>{" "}
-            <span className="mhs-banner-faculty">
-              ({home.nama_fakultas} - {home.nama_prodi})
-            </span>
-          </p>
-          <p className="mhs-banner-meta">
-            {semesterLine || "Belum ada periode akademik aktif"}
-          </p>
-          <p className="mhs-banner-meta">
-            Beban SKS maksimal:{" "}
-            <strong>
-              {home.beban_sks_maks != null ? home.beban_sks_maks : "-"}
-            </strong>
-            {home.beban_sks_maks != null ? " sks" : ""}
-          </p>
-        </div>
-      </section>
-
-      <div className="mhs-body">
-        <h1 className="app-page-title">Home</h1>
+    <MahasiswaPageShell summary={home}>
+      <h1 className="app-page-title">Home</h1>
 
         <section className="app-card mhs-progress-card">
           <div className="mhs-progress-meta">
@@ -384,23 +337,7 @@ function MahasiswaHomePage() {
             </form>
           </div>
         </section>
-      </div>
-
-      <footer className="mhs-footer">
-        <img
-          src="/uksw-logo.png"
-          alt="Lambang Universitas Kristen Satya Wacana"
-          width="24"
-          height="24"
-        />
-        <strong className="mhs-footer-brand">
-          Universitas Kristen Satya Wacana
-        </strong>
-        <span className="mhs-footer-note">
-          SIASAT versi tugas kuliah. Bukan sistem resmi universitas.
-        </span>
-      </footer>
-    </div>
+    </MahasiswaPageShell>
   );
 }
 

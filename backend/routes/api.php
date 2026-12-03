@@ -15,7 +15,9 @@ use App\Http\Controllers\Api\Admin\RuangController;
 use App\Http\Controllers\Api\Admin\SkalaNilaiController;
 use App\Http\Controllers\Api\Admin\TagihanController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\Mahasiswa\HasilStudiController as MahasiswaHasilStudiController;
 use App\Http\Controllers\Api\Mahasiswa\HomeController as MahasiswaHomeController;
+use App\Http\Controllers\Api\Mahasiswa\KartuStudiController as MahasiswaKartuStudiController;
 use App\Http\Middleware\TolakNilaiBoolean;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -58,6 +60,11 @@ Route::middleware(['auth:sanctum', 'role:MAHASISWA', TolakNilaiBoolean::class])
 
         Route::get('/home', [MahasiswaHomeController::class, 'show'])->name('home');
         Route::put('/data-administrasi', [MahasiswaHomeController::class, 'updateAdministrasi'])->name('data-administrasi.update');
+        Route::get('/kartu-studi', [MahasiswaKartuStudiController::class, 'index'])->name('kartu-studi.index');
+        Route::get('/kartu-studi/pdf', [MahasiswaKartuStudiController::class, 'pdf'])->name('kartu-studi.pdf');
+        Route::delete('/kartu-studi/{idKrs}', [MahasiswaKartuStudiController::class, 'destroy'])->where('idKrs', '[0-9]{1,18}')->name('kartu-studi.destroy');
+        Route::get('/hasil-studi', [MahasiswaHasilStudiController::class, 'index'])->name('hasil-studi.index');
+        Route::get('/hasil-studi/pdf', [MahasiswaHasilStudiController::class, 'pdf'])->name('hasil-studi.pdf');
     });
 
 Route::middleware(['auth:sanctum', 'role:DOSEN'])

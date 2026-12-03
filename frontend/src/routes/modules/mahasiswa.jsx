@@ -1,3 +1,5 @@
+import HasilStudiPage from "../../pages/mahasiswa/HasilStudiPage";
+import KartuStudiPage from "../../pages/mahasiswa/KartuStudiPage";
 import PlaceholderPage from "../../pages/PlaceholderPage";
 
 /**
@@ -32,14 +34,14 @@ const mahasiswaModules = [
     label: "Kartu Studi",
     icon: "study-card",
     group: GROUP,
-    element: <PlaceholderPage title="Kartu Studi" icon="study-card" />,
+    element: <KartuStudiPage />,
   },
   {
     path: "hasil-studi",
     label: "Hasil Studi",
     icon: "results",
     group: GROUP,
-    element: <PlaceholderPage title="Hasil Studi" icon="results" />,
+    element: <HasilStudiPage />,
   },
   {
     path: "jadwal",

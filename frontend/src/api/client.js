@@ -46,3 +46,42 @@ export async function apiRequest(path, options = {}) {
   return data;
 }
 
+export async function downloadPdfFile(
+  path,
+  fallbackFilename,
+  fallbackErrorMessage = "Gagal mengunduh PDF.",
+) {
+  const token = getStoredToken();
+
+  const response = await fetch(`/api${path}`, {
+    method: "GET",
+    headers: {
+      Accept: "application/pdf, application/json",
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
+
+  if (!response.ok) {
+    const contentType = response.headers.get("content-type") || "";
+    const data = contentType.includes("application/json")
+      ? await response.json()
+      : null;
+
+    throw new Error(data?.message || fallbackErrorMessage);
+  }
+
+  const blob = await response.blob();
+  const disposition = response.headers.get("content-disposition") || "";
+  const match = disposition.match(/filename="?([^";]+)"?/i);
+  const filename = match?.[1] || fallbackFilename;
+
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.URL.revokeObjectURL(url);
+}
+
