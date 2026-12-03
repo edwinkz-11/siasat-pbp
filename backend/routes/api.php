@@ -15,6 +15,7 @@ use App\Http\Controllers\Api\Admin\RuangController;
 use App\Http\Controllers\Api\Admin\SkalaNilaiController;
 use App\Http\Controllers\Api\Admin\TagihanController;
 use App\Http\Controllers\Api\AuthController;
+use App\Http\Controllers\Api\Mahasiswa\HomeController as MahasiswaHomeController;
 use App\Http\Middleware\TolakNilaiBoolean;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -47,13 +48,16 @@ Route::prefix('auth')->name('api.auth.')->group(function (): void {
     });
 });
 
-Route::middleware(['auth:sanctum', 'role:MAHASISWA'])
+Route::middleware(['auth:sanctum', 'role:MAHASISWA', TolakNilaiBoolean::class])
     ->prefix('mahasiswa')
     ->name('api.mahasiswa.')
     ->group(function (): void {
         Route::get('/session-check', fn (Request $request): JsonResponse => response()->json([
             'role' => $request->user()?->role,
         ]))->name('session-check');
+
+        Route::get('/home', [MahasiswaHomeController::class, 'show'])->name('home');
+        Route::put('/data-administrasi', [MahasiswaHomeController::class, 'updateAdministrasi'])->name('data-administrasi.update');
     });
 
 Route::middleware(['auth:sanctum', 'role:DOSEN'])

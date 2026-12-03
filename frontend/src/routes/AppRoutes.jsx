@@ -5,7 +5,14 @@ import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
 import LoginPage from "../pages/auth/LoginPage";
 import ResetPasswordPage from "../pages/auth/ResetPasswordPage";
 import DashboardPage from "../pages/dashboard/DashboardPage";
+import MahasiswaHomePage from "../pages/mahasiswa/MahasiswaHomePage";
 import { roleModules } from "./modules";
+
+const ROLE_HOME_PAGES = {
+  MAHASISWA: <MahasiswaHomePage />,
+  DOSEN: <DashboardPage />,
+  ADMIN: <DashboardPage />,
+};
 
 function renderRoleRoutes(role, basePath) {
   return (
@@ -17,7 +24,7 @@ function renderRoleRoutes(role, basePath) {
         </ProtectedRoute>
       }
     >
-      <Route index element={<DashboardPage />} />
+      <Route index element={ROLE_HOME_PAGES[role]} />
       {roleModules[role].map((module) => (
         <Route key={module.path} path={module.path} element={module.element} />
       ))}
