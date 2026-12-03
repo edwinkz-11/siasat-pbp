@@ -1,77 +1,4 @@
-/* Halaman Home mahasiswa memakai banner penuh di atas area konten AppShell. */
-.app-shell .app-content:has(.mhs-home) {
-  max-width: none;
-  padding: 0;
-}
-
-.mhs-home {
-  display: flex;
-  flex-direction: column;
-  min-height: calc(100vh - var(--topbar-height));
-  min-height: calc(100svh - var(--topbar-height));
-}
-
-.mhs-banner {
-  position: relative;
-  overflow: hidden;
-  padding: 20px var(--space-5);
-  background: linear-gradient(96deg, #162d73 0%, #24449b 100%);
-  color: var(--color-text-on-primary);
-}
-
-.mhs-banner::after {
-  content: "";
-  position: absolute;
-  top: -110px;
-  right: -40px;
-  width: 340px;
-  height: 340px;
-  border: 24px solid rgb(255 255 255 / 6%);
-  border-radius: 50%;
-  pointer-events: none;
-}
-
-.mhs-banner-inner,
-.mhs-body {
-  width: 100%;
-  max-width: 1120px;
-  margin: 0 auto;
-}
-
-.mhs-banner-inner {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  gap: 5px;
-}
-
-.mhs-banner-identity {
-  margin: 0;
-  font-size: 15px;
-  line-height: 22px;
-}
-
-.mhs-banner-faculty {
-  color: rgb(255 255 255 / 88%);
-}
-
-.mhs-banner-meta {
-  margin: 0;
-  color: rgb(255 255 255 / 86%);
-  font-size: 13.5px;
-  line-height: 20px;
-}
-
-.mhs-banner-meta strong {
-  color: var(--color-text-on-primary);
-}
-
-.mhs-body {
-  display: grid;
-  gap: var(--space-5);
-  padding: var(--space-5);
-}
-
+/* Gaya khusus halaman Home mahasiswa (kerangka banner & footer ada di MahasiswaPageShell.css). */
 .mhs-progress-card {
   padding: 20px 24px;
 }
@@ -176,43 +103,6 @@
   line-height: 18px;
 }
 
-.mhs-footer {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px 10px;
-  margin-top: auto;
-  padding: var(--space-3) var(--space-5) var(--space-5);
-  text-align: center;
-}
-
-.mhs-footer img {
-  flex: none;
-  object-fit: contain;
-}
-
-.mhs-footer-brand {
-  color: var(--color-primary-dark);
-  font-size: 12.5px;
-  font-weight: 700;
-}
-
-.mhs-footer-note {
-  color: var(--color-text-muted);
-  font-size: 12px;
-}
-
-@media (max-width: 900px) {
-  .mhs-banner {
-    padding: var(--space-4);
-  }
-
-  .mhs-body {
-    padding: var(--space-4);
-  }
-}
-
 @media (max-width: 680px) {
   .mhs-form-row {
     grid-template-columns: minmax(0, 1fr);
@@ -229,4 +119,3 @@
     transition: none;
   }
 }
-

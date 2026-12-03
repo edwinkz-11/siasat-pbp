@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Mahasiswa;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Mahasiswa\DataAdministrasiRequest;
+use App\Support\MahasiswaProfil;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -18,7 +19,7 @@ class HomeController extends Controller
      */
     public function show(Request $request): JsonResponse
     {
-        $mahasiswa = $this->findMahasiswa((int) $request->user()->id_akun);
+        $mahasiswa = MahasiswaProfil::findByAkun((int) $request->user()->id_akun);
 
         if ($mahasiswa === null) {
             return response()->json([
@@ -78,7 +79,7 @@ class HomeController extends Controller
      */
     public function updateAdministrasi(DataAdministrasiRequest $request): JsonResponse
     {
-        $mahasiswa = $this->findMahasiswa((int) $request->user()->id_akun);
+        $mahasiswa = MahasiswaProfil::findByAkun((int) $request->user()->id_akun);
 
         if ($mahasiswa === null) {
             return response()->json([
@@ -133,24 +134,6 @@ class HomeController extends Controller
             'message' => 'Data administrasi berhasil disimpan.',
             'data' => $this->formatAdministrasi($saved),
         ]);
-    }
-
-    private function findMahasiswa(int $idAkun): ?object
-    {
-        return DB::table('mahasiswa')
-            ->join('prodi', 'prodi.id_prodi', '=', 'mahasiswa.id_prodi')
-            ->join('fakultas', 'fakultas.id_fakultas', '=', 'prodi.id_fakultas')
-            ->leftJoin('dosen', 'dosen.kode_dosen', '=', 'mahasiswa.kode_dosen_pa')
-            ->where('mahasiswa.id_akun', $idAkun)
-            ->select([
-                'mahasiswa.nim',
-                'mahasiswa.nama',
-                'prodi.nama_prodi',
-                'prodi.sks_min_lulus',
-                'fakultas.nama_fakultas',
-                'dosen.nama_dosen as nama_dosen_pa',
-            ])
-            ->first();
     }
 
     /**
