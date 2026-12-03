@@ -14,7 +14,7 @@ export const roleModules = {
 };
 
 export const roleLabels = {
-  MAHASISWA: "Portal Mahasiswa",
-  DOSEN: "Portal Dosen",
-  ADMIN: "Portal Admin",
+  MAHASISWA: "Mahasiswa",
+  DOSEN: "Dosen",
+  ADMIN: "Admin",
 };

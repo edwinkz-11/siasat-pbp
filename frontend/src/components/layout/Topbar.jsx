@@ -1,8 +1,6 @@
 import Icon from "../ui/Icon";
 
-function Topbar({ title, displayName, roleLabel, isMenuOpen, onMenuToggle }) {
-  const initial = displayName?.trim().charAt(0).toUpperCase() || "?";
-
+function Topbar({ displayName, roleLabel, isMenuOpen, onMenuToggle, onLogout }) {
   return (
     <header className="app-topbar">
       <div className="app-topbar-left">
@@ -16,7 +14,22 @@ function Topbar({ title, displayName, roleLabel, isMenuOpen, onMenuToggle }) {
         >
           <Icon name="menu" />
         </button>
-        <h2 className="app-topbar-title">{title}</h2>
+
+        <div className="app-topbar-brand">
+          <img
+            className="app-topbar-logo"
+            src="/uksw-logo.png"
+            alt="Lambang Universitas Kristen Satya Wacana"
+            width="36"
+            height="36"
+          />
+          <div className="app-topbar-brand-text">
+            <p className="app-topbar-title">SIASAT</p>
+            <p className="app-topbar-subtitle">
+              Universitas Kristen Satya Wacana
+            </p>
+          </div>
+        </div>
       </div>
 
       <div className="app-topbar-right">
@@ -24,9 +37,15 @@ function Topbar({ title, displayName, roleLabel, isMenuOpen, onMenuToggle }) {
           <span className="app-user-name">{displayName}</span>
           <span className="app-user-role">{roleLabel}</span>
         </div>
-        <span className="app-avatar" aria-hidden="true">
-          {initial}
-        </span>
+
+        <button
+          type="button"
+          className="app-logout-button"
+          onClick={onLogout}
+        >
+          <Icon name="logout" />
+          <span>Logout</span>
+        </button>
       </div>
     </header>
   );
