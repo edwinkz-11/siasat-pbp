@@ -15,7 +15,7 @@ function validKeaktifanPayload(array $overrides = []): array
 {
     return array_merge([
         'nim' => '672025002',
-        'id_kategori' => DB::table('kategori_keaktifan')->where('nama_kategori', 'Organisasi')->value('id_kategori'),
+        'id_kategori' => DB::table('kategori_keaktifan')->where('nama_kategori', 'KETERAMPILAN BERSIFAT KEMANUSIAAN')->value('id_kategori'),
         'nama_kegiatan' => 'Ketua Himpunan Mahasiswa',
         'tanggal_kegiatan' => now()->subDays(10)->toDateString(),
         'poin' => 25,
@@ -51,12 +51,12 @@ test('only admin can reach the keaktifan and administrasi endpoints', function (
 test('lists categories with the number of activities', function () {
     $response = $this->withToken($this->adminToken)->getJson('/api/admin/kategori-keaktifan');
 
-    $response->assertOk()->assertJsonCount(4, 'data');
+    $response->assertOk()->assertJsonCount(5, 'data');
 
     $byName = collect($response->json('data'))->keyBy('nama_kategori');
 
-    expect($byName['Penalaran']['jumlah_kegiatan'])->toBe(1)
-        ->and($byName['Minat dan Bakat']['jumlah_kegiatan'])->toBe(0);
+    expect($byName['KETERAMPILAN PROFESIONAL']['jumlah_kegiatan'])->toBe(1)
+        ->and($byName['KETERAMPILAN PENUNJANG']['jumlah_kegiatan'])->toBe(0);
 });
 
 test('creates a category and trims its name', function () {
@@ -69,7 +69,7 @@ test('creates a category and trims its name', function () {
 
 test('rejects a duplicate category name regardless of letter case', function () {
     $this->withToken($this->adminToken)
-        ->postJson('/api/admin/kategori-keaktifan', ['nama_kategori' => 'ORGANISASI'])
+        ->postJson('/api/admin/kategori-keaktifan', ['nama_kategori' => 'keterampilan penunjang'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['nama_kategori']);
 });
@@ -82,22 +82,22 @@ test('validates the category name', function (mixed $nama) {
 })->with([null, '', '   ', 51 => str_repeat('A', 51)]);
 
 test('renames a category and allows keeping its own name', function () {
-    $id = DB::table('kategori_keaktifan')->where('nama_kategori', 'Organisasi')->value('id_kategori');
+    $id = DB::table('kategori_keaktifan')->where('nama_kategori', 'KETERAMPILAN PENUNJANG')->value('id_kategori');
 
     $this->withToken($this->adminToken)
-        ->putJson("/api/admin/kategori-keaktifan/{$id}", ['nama_kategori' => 'organisasi'])
+        ->putJson("/api/admin/kategori-keaktifan/{$id}", ['nama_kategori' => 'keterampilan penunjang'])
         ->assertOk()
-        ->assertJsonPath('data.nama_kategori', 'organisasi');
+        ->assertJsonPath('data.nama_kategori', 'keterampilan penunjang');
 
     $this->withToken($this->adminToken)
-        ->putJson("/api/admin/kategori-keaktifan/{$id}", ['nama_kategori' => 'Penalaran'])
+        ->putJson("/api/admin/kategori-keaktifan/{$id}", ['nama_kategori' => 'KETERAMPILAN PROFESIONAL'])
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['nama_kategori']);
 });
 
 test('deletes an unused category but not a used one', function () {
-    $unused = DB::table('kategori_keaktifan')->where('nama_kategori', 'Minat dan Bakat')->value('id_kategori');
-    $used = DB::table('kategori_keaktifan')->where('nama_kategori', 'Penalaran')->value('id_kategori');
+    $unused = DB::table('kategori_keaktifan')->where('nama_kategori', 'KETERAMPILAN PENUNJANG')->value('id_kategori');
+    $used = DB::table('kategori_keaktifan')->where('nama_kategori', 'KETERAMPILAN PROFESIONAL')->value('id_kategori');
 
     $this->withToken($this->adminToken)->deleteJson("/api/admin/kategori-keaktifan/{$unused}")->assertOk();
     $this->assertDatabaseMissing('kategori_keaktifan', ['id_kategori' => $unused]);
@@ -133,13 +133,13 @@ test('lists activities newest first with the point total', function () {
 });
 
 test('filters activities by category and by student', function () {
-    $organisasi = DB::table('kategori_keaktifan')->where('nama_kategori', 'Organisasi')->value('id_kategori');
+    $kemanusiaan = DB::table('kategori_keaktifan')->where('nama_kategori', 'KETERAMPILAN BERSIFAT KEMANUSIAAN')->value('id_kategori');
 
     $this->withToken($this->adminToken)
-        ->getJson("/api/admin/keaktifan?id_kategori={$organisasi}")
+        ->getJson("/api/admin/keaktifan?id_kategori={$kemanusiaan}")
         ->assertOk()
-        ->assertJsonCount(1, 'data')
-        ->assertJsonPath('meta.total_poin', 20);
+        ->assertJsonCount(2, 'data')
+        ->assertJsonPath('meta.total_poin', 35);
 
     $this->withToken($this->adminToken)->getJson('/api/admin/keaktifan?q=andreas')->assertOk()->assertJsonCount(3, 'data');
     $this->withToken($this->adminToken)->getJson('/api/admin/keaktifan?q=672025002')->assertOk()->assertJsonCount(0, 'data');
@@ -151,7 +151,7 @@ test('records an activity for a student', function () {
         ->assertCreated()
         ->assertJsonPath('data.nim', '672025002')
         ->assertJsonPath('data.nama', 'Bella Kristiani')
-        ->assertJsonPath('data.nama_kategori', 'Organisasi')
+        ->assertJsonPath('data.nama_kategori', 'KETERAMPILAN BERSIFAT KEMANUSIAAN')
         ->assertJsonPath('data.poin', 25);
 
     $this->assertDatabaseHas('keaktifan_mahasiswa', ['nim' => '672025002', 'nama_kegiatan' => 'Ketua Himpunan Mahasiswa']);

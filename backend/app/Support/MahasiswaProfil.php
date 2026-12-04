@@ -67,5 +67,36 @@ class MahasiswaProfil
 
         return "{$semester} {$periode->tahun_ajaran}";
     }
+
+    /**
+     * Map a KRS + grade query row into the standardized grade table item.
+     *
+     * @return array<string, mixed>
+     */
+    public static function mapNilaiItem(object $row): array
+    {
+        $hasNilai = $row->id_nilai !== null;
+        $sks = (int) ($hasNilai && $row->sks_snapshot !== null ? $row->sks_snapshot : $row->mk_sks);
+        $nilaiHuruf = null;
+        $bobot = null;
+        $ak = null;
+
+        if ($hasNilai) {
+            $nilaiHuruf = $row->nilai_huruf_snapshot ?? $row->nilai_huruf;
+            $bobot = round((float) ($row->bobot_snapshot ?? $row->skala_bobot ?? 0), 2);
+            $ak = round($sks * $bobot, 2);
+        }
+
+        return [
+            'id_krs' => (int) $row->id_krs,
+            'kode_mk' => $row->kode_mk,
+            'nama_mk' => $row->nama_mk,
+            'jenis_ambil' => $row->jenis_ambil,
+            'sks' => $sks,
+            'nilai_huruf' => $nilaiHuruf,
+            'bobot' => $bobot,
+            'ak' => $ak,
+        ];
+    }
 }
 

@@ -24,7 +24,7 @@ test('seeds srs demo dataset idempotently with encrypted administration fields a
         ->and(DB::table('periode_akademik')->count())->toBe(3)
         ->and(DB::table('kelas')->count())->toBe(11)
         ->and(DB::table('tagihan')->count())->toBe(5)
-        ->and(DB::table('kategori_keaktifan')->count())->toBe(4)
+        ->and(DB::table('kategori_keaktifan')->count())->toBe(5)
         ->and(DB::table('keaktifan_mahasiswa')->count())->toBe(3);
 
     $adminData = DB::table('data_administrasi')->where('nim', '672025001')->first();

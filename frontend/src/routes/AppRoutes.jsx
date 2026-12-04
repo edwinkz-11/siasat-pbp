@@ -5,7 +5,9 @@ import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
 import LoginPage from "../pages/auth/LoginPage";
 import ResetPasswordPage from "../pages/auth/ResetPasswordPage";
 import DashboardPage from "../pages/dashboard/DashboardPage";
+import DaftarPesertaPage from "../pages/mahasiswa/DaftarPesertaPage";
 import MahasiswaHomePage from "../pages/mahasiswa/MahasiswaHomePage";
+import PresensiPage from "../pages/mahasiswa/PresensiPage";
 import { roleModules } from "./modules";
 
 const ROLE_HOME_PAGES = {
@@ -28,6 +30,15 @@ function renderRoleRoutes(role, basePath) {
       {roleModules[role].map((module) => (
         <Route key={module.path} path={module.path} element={module.element} />
       ))}
+      {role === "MAHASISWA" && (
+        <>
+          <Route path="kelas/:idKelas" element={<PresensiPage />} />
+          <Route
+            path="kelas/:idKelas/peserta"
+            element={<DaftarPesertaPage />}
+          />
+        </>
+      )}
       <Route path="*" element={<Navigate to={basePath} replace />} />
     </Route>
   );

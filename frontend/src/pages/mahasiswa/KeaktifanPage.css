@@ -1,0 +1,323 @@
+.kkm-stack {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.kkm-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.kkm-tab {
+  min-height: 40px;
+  padding: 0 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  color: var(--color-primary-dark);
+  cursor: pointer;
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.kkm-tab:hover {
+  background: var(--color-surface-muted);
+}
+
+.kkm-tab.is-active {
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-text-on-primary);
+}
+
+.kkm-tab:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.kkm-toolbar {
+  display: flex;
+  align-items: center;
+}
+
+.kkm-new-button {
+  min-height: 40px;
+  padding: 0 20px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+/* Tabel Transkrip & Pengajuan KKM */
+.app-table.kkm-table {
+  min-width: 720px;
+}
+
+.app-table.kkm-table th {
+  padding: 13px 18px;
+  border-bottom: 1px solid #dfe5f2;
+  background: #edf1fc;
+  color: var(--color-primary-dark);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.app-table.kkm-table td {
+  padding: 14px 18px;
+}
+
+.kkm-col-no {
+  width: 68px;
+}
+
+.kkm-col-right,
+.app-table.kkm-table th.kkm-col-right {
+  text-align: right;
+}
+
+.kkm-group-row td {
+  border-bottom: 1px solid #dfe5f2;
+  background: #eef2fb;
+  color: var(--color-primary-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.kkm-empty-cell {
+  padding: 28px 18px !important;
+  color: var(--color-text-muted);
+  font-size: 13.5px;
+  text-align: center;
+}
+
+.app-table.kkm-table tfoot td {
+  padding: 14px 18px;
+  border-top: 1px solid var(--color-border);
+  border-bottom: 0;
+  background: var(--color-surface);
+  color: #18202c;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+.kkm-footnote {
+  margin: -6px 0 0;
+  color: var(--color-text-muted);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.kkm-file-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+}
+
+.kkm-file-link:hover {
+  color: var(--color-primary-hover);
+}
+
+/* Formulir Pengajuan Poin KKM */
+.kkm-form-card {
+  padding: 26px var(--space-5);
+}
+
+.kkm-form {
+  display: grid;
+  gap: 16px;
+}
+
+.kkm-form-row {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 480px);
+  align-items: start;
+  gap: 8px 20px;
+}
+
+.kkm-form-label {
+  padding-top: 10px;
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.kkm-required {
+  color: var(--color-danger);
+}
+
+.kkm-form-control {
+  display: grid;
+  gap: 6px;
+}
+
+.kkm-form-control input[type="text"],
+.kkm-form-control select,
+.kkm-form-control textarea {
+  width: 100%;
+  max-width: 400px;
+  border: 1px solid #aeb2b7;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--color-text);
+  font-family: inherit;
+  font-size: 13.5px;
+}
+
+.kkm-form-control input[type="text"],
+.kkm-form-control select {
+  height: 40px;
+  padding: 0 12px;
+}
+
+.kkm-form-control textarea {
+  min-height: 96px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.kkm-form-control input[type="text"]:focus-visible,
+.kkm-form-control select:focus-visible,
+.kkm-form-control textarea:focus-visible {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.kkm-form-control select:disabled {
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.kkm-form-control [aria-invalid="true"] {
+  border-color: var(--color-danger);
+}
+
+.kkm-radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  padding-top: 8px;
+}
+
+.kkm-radio-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 20px;
+}
+
+.kkm-radio-option input[type="radio"] {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.kkm-file-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.kkm-file-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 400px;
+  min-height: 40px;
+  padding: 5px 10px;
+  border: 1px solid #aeb2b7;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.kkm-file-box.is-invalid {
+  border-color: var(--color-danger);
+}
+
+.kkm-file-btn {
+  flex: none;
+  padding: 5px 12px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.kkm-file-btn:hover {
+  background: #dce4f7;
+}
+
+.kkm-file-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.kkm-file-name {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kkm-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  grid-column: 2;
+  padding-top: 4px;
+}
+
+.kkm-form-actions .app-button {
+  min-height: 40px;
+  padding: 0 22px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .kkm-form-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .kkm-form-label {
+    padding-top: 0;
+  }
+
+  .kkm-form-actions {
+    grid-column: 1;
+  }
+
+  .kkm-form-control input[type="text"],
+  .kkm-form-control select,
+  .kkm-form-control textarea,
+  .kkm-file-box {
+    max-width: none;
+  }
+}

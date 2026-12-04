@@ -17,7 +17,12 @@ use App\Http\Controllers\Api\Admin\TagihanController;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\Mahasiswa\HasilStudiController as MahasiswaHasilStudiController;
 use App\Http\Controllers\Api\Mahasiswa\HomeController as MahasiswaHomeController;
+use App\Http\Controllers\Api\Mahasiswa\JadwalController as MahasiswaJadwalController;
 use App\Http\Controllers\Api\Mahasiswa\KartuStudiController as MahasiswaKartuStudiController;
+use App\Http\Controllers\Api\Mahasiswa\KeaktifanController as MahasiswaKeaktifanController;
+use App\Http\Controllers\Api\Mahasiswa\RekapPembayaranController as MahasiswaRekapPembayaranController;
+use App\Http\Controllers\Api\Mahasiswa\TagihanController as MahasiswaTagihanController;
+use App\Http\Controllers\Api\Mahasiswa\TranskripController as MahasiswaTranskripController;
 use App\Http\Middleware\TolakNilaiBoolean;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -70,6 +75,24 @@ Route::middleware(['auth:sanctum', 'role:MAHASISWA', TolakNilaiBoolean::class])
         Route::delete('/kartu-studi/{idKrs}', [MahasiswaKartuStudiController::class, 'destroy'])->where('idKrs', '[0-9]{1,18}')->name('kartu-studi.destroy');
         Route::get('/hasil-studi', [MahasiswaHasilStudiController::class, 'index'])->name('hasil-studi.index');
         Route::get('/hasil-studi/pdf', [MahasiswaHasilStudiController::class, 'pdf'])->name('hasil-studi.pdf');
+        Route::get('/transkrip', [MahasiswaTranskripController::class, 'index'])->name('transkrip.index');
+        Route::get('/transkrip/pdf', [MahasiswaTranskripController::class, 'pdf'])->name('transkrip.pdf');
+        Route::get('/keaktifan', [MahasiswaKeaktifanController::class, 'index'])->name('keaktifan.index');
+        Route::post('/keaktifan/pengajuan', [MahasiswaKeaktifanController::class, 'storePengajuan'])->name('keaktifan.pengajuan.store');
+        Route::get('/keaktifan/pengajuan/{idPengajuan}/bukti', [MahasiswaKeaktifanController::class, 'downloadBukti'])->where('idPengajuan', '[0-9]{1,18}')->name('keaktifan.pengajuan.bukti');
+        Route::get('/jadwal', [MahasiswaJadwalController::class, 'index'])->name('jadwal.index');
+        Route::get('/unduh-jadwal', [MahasiswaJadwalController::class, 'rekap'])->name('unduh-jadwal.index');
+        Route::get('/unduh-jadwal/pdf', [MahasiswaJadwalController::class, 'pdf'])->name('unduh-jadwal.pdf');
+        Route::get('/kelas/{idKelas}/peserta', [MahasiswaJadwalController::class, 'peserta'])->where('idKelas', '[0-9]{1,18}')->name('kelas.peserta');
+        Route::get('/kelas/{idKelas}/presensi', [MahasiswaJadwalController::class, 'presensi'])->where('idKelas', '[0-9]{1,18}')->name('kelas.presensi');
+        Route::post('/kelas/{idKelas}/pertemuan/{idPertemuan}/hadir', [MahasiswaJadwalController::class, 'hadir'])->where(['idKelas' => '[0-9]{1,18}', 'idPertemuan' => '[0-9]{1,18}'])->name('kelas.pertemuan.hadir');
+        Route::put('/kelas/{idKelas}/pertemuan/{idPertemuan}/pesan', [MahasiswaJadwalController::class, 'updatePesan'])->where(['idKelas' => '[0-9]{1,18}', 'idPertemuan' => '[0-9]{1,18}'])->name('kelas.pertemuan.pesan');
+        Route::get('/kelas/{idKelas}/files/{idFile}', [MahasiswaJadwalController::class, 'downloadFile'])->where(['idKelas' => '[0-9]{1,18}', 'idFile' => '[0-9]{1,18}'])->name('kelas.files.download');
+        Route::get('/tagihan', [MahasiswaTagihanController::class, 'index'])->name('tagihan.index');
+        Route::post('/tagihan/{idTagihan}/va', [MahasiswaTagihanController::class, 'terbitkanVa'])->where('idTagihan', '[0-9]{1,18}')->name('tagihan.va');
+        Route::post('/tagihan/{idTagihan}/simulasi-bayar', [MahasiswaTagihanController::class, 'simulasiBayar'])->where('idTagihan', '[0-9]{1,18}')->name('tagihan.simulasi-bayar');
+        Route::get('/rekap-pembayaran', [MahasiswaRekapPembayaranController::class, 'index'])->name('rekap-pembayaran.index');
+        Route::get('/rekap-pembayaran/pdf', [MahasiswaRekapPembayaranController::class, 'pdf'])->name('rekap-pembayaran.pdf');
     });
 
 Route::middleware(['auth:sanctum', 'role:DOSEN'])

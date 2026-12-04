@@ -1,0 +1,272 @@
+.jd-periode-caption {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13.5px;
+  line-height: 20px;
+}
+
+.jd-table {
+  min-width: 960px;
+}
+
+.jd-table--narrow {
+  min-width: 480px;
+}
+
+.jd-col-right {
+  text-align: right;
+}
+
+.jd-link {
+  color: var(--color-primary);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.jd-link:hover {
+  color: var(--color-primary-hover);
+}
+
+.jd-text-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-primary);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.jd-text-button:hover {
+  color: var(--color-primary-hover);
+}
+
+.jd-status-muted {
+  color: var(--color-text-muted);
+}
+
+.jd-stack-lines {
+  display: grid;
+  gap: 2px;
+}
+
+.jd-back-link {
+  justify-self: start;
+  font-size: 14px;
+}
+
+.jd-back-button {
+  justify-self: start;
+  text-decoration: none;
+}
+
+.jd-course-heading {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 14.5px;
+  font-weight: 700;
+  line-height: 22px;
+}
+
+.jd-section-title {
+  margin: 0;
+  color: var(--color-primary-dark);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.jd-row-self td {
+  color: var(--color-danger);
+}
+
+/* Kartu ringkasan kelas pada halaman Presensi */
+.pr-summary-card {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.pr-course-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.pr-course-title {
+  margin: 0;
+  color: var(--color-primary-dark);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+}
+
+.pr-course-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 26px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.pr-divider {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.pr-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.pr-meta-item {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+}
+
+.pr-meta-label {
+  color: var(--color-text-muted);
+  font-size: 12.5px;
+  line-height: 18px;
+}
+
+.pr-meta-value {
+  color: var(--color-text);
+  font-size: 13.5px;
+  font-weight: 700;
+  line-height: 20px;
+}
+
+.pr-hadir-button {
+  min-height: 32px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+
+.pr-pesan-cell {
+  min-width: 210px;
+}
+
+.pr-pesan-saved {
+  margin: 4px 0 0;
+  color: var(--color-text);
+  font-size: 12.5px;
+  line-height: 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pr-pesan-form {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.pr-pesan-textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid #aeb2b7;
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--color-text);
+  font: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  resize: vertical;
+}
+
+.pr-pesan-textarea:focus-visible {
+  border-color: var(--color-primary);
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.pr-pesan-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.pr-pesan-hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 17px;
+}
+
+.pr-pesan-error {
+  margin: 0;
+  color: var(--color-danger);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.pr-files-list {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pr-files-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.pr-empty-files {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+@media (max-width: 900px) {
+  .pr-meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .pr-meta-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.uj-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+}
+
+.uj-action-button {
+  min-height: 42px;
+  padding: 0 var(--space-5);
+}
+
+.uj-select-compact {
+  min-width: 112px;
+}
+
+.uj-jam-cell {
+  white-space: nowrap;
+}
+

@@ -15,10 +15,13 @@ export function setStoredToken(token) {
 export async function apiRequest(path, options = {}) {
   const { body, headers = {}, ...rest } = options;
   const token = getStoredToken();
+  const isFormData = body instanceof FormData;
 
   const requestHeaders = {
     Accept: "application/json",
-    ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
+    ...(body !== undefined && !isFormData
+      ? { "Content-Type": "application/json" }
+      : {}),
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
     ...headers,
   };
@@ -26,7 +29,12 @@ export async function apiRequest(path, options = {}) {
   const response = await fetch(`/api${path}`, {
     ...rest,
     headers: requestHeaders,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body:
+      body !== undefined
+        ? isFormData
+          ? body
+          : JSON.stringify(body)
+        : undefined,
   });
 
   const contentType = response.headers.get("content-type") || "";
