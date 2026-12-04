@@ -6,25 +6,22 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-        Schema::create('presensi', function (Blueprint $table) {
+        Schema::create('presensi', function (Blueprint $table): void {
             $table->id('id_presensi');
-            $table->foreignId('id_pertemuan')->constrained('pertemuan', 'id_pertemuan')->cascadeOnDelete();
-            $table->foreignId('id_krs')->constrained('krs', 'id_krs')->cascadeOnDelete();
-            $table->enum('status', ['HADIR', 'IZIN', 'SAKIT', 'ALPA']);
-            $table->dateTime('waktu_presensi')->nullable();
+            $table->unsignedBigInteger('id_kelas');
+            $table->unsignedBigInteger('id_krs');
+            $table->unsignedSmallInteger('pertemuan_ke');
+            $table->date('tanggal');
+            $table->string('status', 10); // HADIR, IZIN, SAKIT, ALPA
+            $table->timestamps();
 
-            $table->unique(['id_pertemuan', 'id_krs']);
+            $table->unique(['id_krs', 'pertemuan_ke']);
+            $table->index(['id_kelas', 'pertemuan_ke']);
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('presensi');

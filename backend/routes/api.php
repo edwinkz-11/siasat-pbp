@@ -26,6 +26,7 @@ use App\Http\Controllers\Api\Dosen\HomeController as DosenHomeController;
 use App\Http\Controllers\Api\Dosen\KelasController as DosenKelasController;
 use App\Http\Controllers\Api\Dosen\KrsController as DosenKrsController;
 use App\Http\Controllers\Api\Dosen\NilaiController as DosenNilaiController;
+use App\Http\Controllers\Api\Dosen\PresensiController as DosenPresensiController;
 
 Route::get('/health', function (): JsonResponse {
     return response()->json([
@@ -259,5 +260,9 @@ Route::middleware(['auth:sanctum', 'role:ADMIN', TolakNilaiBoolean::class])
                 ->where('idKrs', '[0-9]{1,18}')->name('krs.setujui');
             Route::post('/krs/{idKrs}/tolak', [DosenKrsController::class, 'tolak'])
                 ->where('idKrs', '[0-9]{1,18}')->name('krs.tolak');
+            Route::get('/presensi/{idKelas}', [DosenPresensiController::class, 'index'])
+                ->where('idKelas', '[0-9]{1,18}')->name('presensi.index');
+            Route::put('/presensi/{idKelas}', [DosenPresensiController::class, 'update'])
+                ->where('idKelas', '[0-9]{1,18}')->name('presensi.update');
         });
     });
