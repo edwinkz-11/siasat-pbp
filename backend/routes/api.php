@@ -22,6 +22,10 @@ use App\Http\Middleware\TolakNilaiBoolean;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\Dosen\HomeController as DosenHomeController;
+use App\Http\Controllers\Api\Dosen\KelasController as DosenKelasController;
+use App\Http\Controllers\Api\Dosen\KrsController as DosenKrsController;
+use App\Http\Controllers\Api\Dosen\NilaiController as DosenNilaiController;
 
 Route::get('/health', function (): JsonResponse {
     return response()->json([
@@ -229,4 +233,31 @@ Route::middleware(['auth:sanctum', 'role:ADMIN', TolakNilaiBoolean::class])
                 Route::put('/{idKelas}', 'update')->where('idKelas', '[0-9]{1,18}')->name('update');
                 Route::delete('/{idKelas}', 'destroy')->where('idKelas', '[0-9]{1,18}')->name('destroy');
             });
+
+        #Dosen
+        Route::middleware(['auth:sanctum', 'role:DOSEN', TolakNilaiBoolean::class])
+        ->prefix('dosen')
+        ->name('api.dosen.')
+        ->group(function (): void {
+            Route::get('/session-check', fn (Request $request): JsonResponse => response()->json([
+                'role' => $request->user()?->role,
+            ]))->name('session-check');
+
+            Route::get('/home', [DosenHomeController::class, 'show'])->name('home');
+
+            Route::get('/kelas', [DosenKelasController::class, 'index'])->name('kelas.index');
+            Route::get('/kelas/{idKelas}', [DosenKelasController::class, 'show'])
+                ->where('idKelas', '[0-9]{1,18}')->name('kelas.show');
+
+            Route::get('/nilai/{idKelas}', [DosenNilaiController::class, 'index'])
+                ->where('idKelas', '[0-9]{1,18}')->name('nilai.index');
+            Route::put('/nilai/{idKelas}', [DosenNilaiController::class, 'update'])
+                ->where('idKelas', '[0-9]{1,18}')->name('nilai.update');
+
+            Route::get('/krs', [DosenKrsController::class, 'index'])->name('krs.index');
+            Route::post('/krs/{idKrs}/setujui', [DosenKrsController::class, 'setujui'])
+                ->where('idKrs', '[0-9]{1,18}')->name('krs.setujui');
+            Route::post('/krs/{idKrs}/tolak', [DosenKrsController::class, 'tolak'])
+                ->where('idKrs', '[0-9]{1,18}')->name('krs.tolak');
+        });
     });
