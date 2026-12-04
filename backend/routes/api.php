@@ -258,34 +258,44 @@ Route::middleware(['auth:sanctum', 'role:ADMIN', TolakNilaiBoolean::class])
                 Route::delete('/{idKelas}', 'destroy')->where('idKelas', '[0-9]{1,18}')->name('destroy');
             });
 
-        #Dosen
-        Route::middleware(['auth:sanctum', 'role:DOSEN', TolakNilaiBoolean::class])
-        ->prefix('dosen')
-        ->name('api.dosen.')
-        ->group(function (): void {
-            Route::get('/session-check', fn (Request $request): JsonResponse => response()->json([
-                'role' => $request->user()?->role,
-            ]))->name('session-check');
-
-            Route::get('/home', [DosenHomeController::class, 'show'])->name('home');
-
-            Route::get('/kelas', [DosenKelasController::class, 'index'])->name('kelas.index');
-            Route::get('/kelas/{idKelas}', [DosenKelasController::class, 'show'])
-                ->where('idKelas', '[0-9]{1,18}')->name('kelas.show');
-
-            Route::get('/nilai/{idKelas}', [DosenNilaiController::class, 'index'])
-                ->where('idKelas', '[0-9]{1,18}')->name('nilai.index');
-            Route::put('/nilai/{idKelas}', [DosenNilaiController::class, 'update'])
-                ->where('idKelas', '[0-9]{1,18}')->name('nilai.update');
-
-            Route::get('/krs', [DosenKrsController::class, 'index'])->name('krs.index');
-            Route::post('/krs/{idKrs}/setujui', [DosenKrsController::class, 'setujui'])
-                ->where('idKrs', '[0-9]{1,18}')->name('krs.setujui');
-            Route::post('/krs/{idKrs}/tolak', [DosenKrsController::class, 'tolak'])
-                ->where('idKrs', '[0-9]{1,18}')->name('krs.tolak');
-            Route::get('/presensi/{idKelas}', [DosenPresensiController::class, 'index'])
-                ->where('idKelas', '[0-9]{1,18}')->name('presensi.index');
-            Route::put('/presensi/{idKelas}', [DosenPresensiController::class, 'update'])
-                ->where('idKelas', '[0-9]{1,18}')->name('presensi.update');
-        });
     });
+
+            #Dosen
+            Route::middleware(['auth:sanctum', 'role:DOSEN', TolakNilaiBoolean::class])
+            ->prefix('dosen')
+            ->name('api.dosen.')
+            ->group(function (): void {
+                Route::get('/session-check', fn (Request $request): JsonResponse => response()->json([
+                    'role' => $request->user()?->role,
+                ]))->name('session-check');
+
+                Route::get('/home', [DosenHomeController::class, 'show'])->name('home');
+
+                Route::get('/kelas', [DosenKelasController::class, 'index'])->name('kelas.index');
+                Route::get('/kelas/{idKelas}', [DosenKelasController::class, 'show'])
+                    ->where('idKelas', '[0-9]{1,18}')->name('kelas.show');
+
+                Route::get('/nilai/{idKelas}', [DosenNilaiController::class, 'index'])
+                    ->where('idKelas', '[0-9]{1,18}')->name('nilai.index');
+                Route::put('/nilai/{idKelas}', [DosenNilaiController::class, 'update'])
+                    ->where('idKelas', '[0-9]{1,18}')->name('nilai.update');
+
+                Route::get('/krs', [DosenKrsController::class, 'index'])->name('krs.index');
+                Route::post('/krs/{idKrs}/setujui', [DosenKrsController::class, 'setujui'])
+                    ->where('idKrs', '[0-9]{1,18}')->name('krs.setujui');
+                Route::post('/krs/{idKrs}/tolak', [DosenKrsController::class, 'tolak'])
+                    ->where('idKrs', '[0-9]{1,18}')->name('krs.tolak');
+
+                Route::get('/presensi/{idKelas}', [DosenPresensiController::class, 'index'])
+                    ->where('idKelas', '[0-9]{1,18}')->name('presensi.index');
+                Route::post('/presensi/{idKelas}/pertemuan', [DosenPresensiController::class, 'storePertemuan'])
+                    ->where('idKelas', '[0-9]{1,18}')->name('presensi.pertemuan.store');
+                Route::get('/presensi/{idKelas}/pertemuan/{idPertemuan}', [DosenPresensiController::class, 'show'])
+                    ->where(['idKelas' => '[0-9]{1,18}', 'idPertemuan' => '[0-9]{1,18}'])->name('presensi.show');
+                Route::put('/presensi/{idKelas}/pertemuan/{idPertemuan}', [DosenPresensiController::class, 'update'])
+                    ->where(['idKelas' => '[0-9]{1,18}', 'idPertemuan' => '[0-9]{1,18}'])->name('presensi.update');
+                Route::post('/presensi/{idKelas}/pertemuan/{idPertemuan}/buka', [DosenPresensiController::class, 'buka'])
+                    ->where(['idKelas' => '[0-9]{1,18}', 'idPertemuan' => '[0-9]{1,18}'])->name('presensi.buka');
+                Route::post('/presensi/{idKelas}/pertemuan/{idPertemuan}/tutup', [DosenPresensiController::class, 'tutup'])
+                    ->where(['idKelas' => '[0-9]{1,18}', 'idPertemuan' => '[0-9]{1,18}'])->name('presensi.tutup');
+     });

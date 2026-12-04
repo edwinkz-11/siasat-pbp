@@ -7,13 +7,12 @@ use App\Support\DosenProfil;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\Response;
 
 class NilaiController extends Controller
 {
     /**
-     * Daftar mahasiswa di satu kelas beserta nilai huruf saat ini.
+     * Daftar mahasiswa di satu kelas beserta nilai saat ini.
      */
     public function index(Request $request, int $idKelas): JsonResponse
     {
@@ -26,7 +25,7 @@ class NilaiController extends Controller
             ->leftJoin('nilai', 'nilai.id_krs', '=', 'krs.id_krs')
             ->where('krs.id_kelas', $idKelas)
             ->where('krs.status', 'DISETUJUI')
-            ->select(['krs.id_krs', 'mahasiswa.nim', 'mahasiswa.nama', 'nilai.nilai_huruf'])
+            ->select(['krs.id_krs', 'mahasiswa.nim', 'mahasiswa.nama', 'nilai.nilai_angka', 'nilai.nilai_huruf'])
             ->orderBy('mahasiswa.nim')
             ->get();
 
@@ -34,8 +33,8 @@ class NilaiController extends Controller
     }
 
     /**
-     * Simpan nilai huruf untuk banyak mahasiswa sekaligus.
-     * Body: { "nilai": [ { "id_krs": 1, "nilai_huruf": "A" }, ... ] }
+     * Simpan nilai angka; huruf, bobot, dan SKS dihitung otomatis dari skala_nilai dan matakuliah.
+     * Body: { "nilai": [ { "id_krs": 1, "nilai_angka": 85.5 }, ... ] }
      */
     public function update(Request $request, int $idKelas): JsonResponse
     {
@@ -46,8 +45,10 @@ class NilaiController extends Controller
         $validated = $request->validate([
             'nilai' => ['required', 'array', 'min:1'],
             'nilai.*.id_krs' => ['required', 'integer'],
-            'nilai.*.nilai_huruf' => ['required', 'string', Rule::exists('skala_nilai', 'nilai_huruf')],
+            'nilai.*.nilai_angka' => ['required', 'numeric', 'min:0', 'max:100'],
         ]);
+
+        $dosen = DosenProfil::findByAkun((int) $request->user()->id_akun);
 
         $idKrsKelas = DB::table('krs')
             ->where('id_kelas', $idKelas)
@@ -63,11 +64,45 @@ class NilaiController extends Controller
             }
         }
 
-        DB::transaction(function () use ($validated): void {
-            foreach ($validated['nilai'] as $item) {
+        $sks = (int) DB::table('kelas')
+            ->join('matakuliah', 'matakuliah.kode_mk', '=', 'kelas.kode_mk')
+            ->where('kelas.id_kelas', $idKelas)
+            ->value('matakuliah.sks');
+
+        $skala = DB::table('skala_nilai')->get();
+
+        $hasil = [];
+        foreach ($validated['nilai'] as $item) {
+            $angka = (float) $item['nilai_angka'];
+
+            // Ambil baris skala dengan nilai_min tertinggi yang masih <= angka.
+            $baris = $skala
+                ->filter(fn ($s): bool => (float) $s->nilai_min <= $angka)
+                ->sortByDesc('nilai_min')
+                ->first();
+
+            if ($baris === null) {
+                return response()->json([
+                    'message' => 'Nilai '.$angka.' tidak ada di skala nilai.',
+                ], Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+
+            $hasil[] = [(int) $item['id_krs'], $angka, $baris];
+        }
+
+        DB::transaction(function () use ($hasil, $sks, $dosen): void {
+            foreach ($hasil as [$idKrs, $angka, $baris]) {
                 DB::table('nilai')->updateOrInsert(
-                    ['id_krs' => (int) $item['id_krs']],
-                    ['nilai_huruf' => $item['nilai_huruf']],
+                    ['id_krs' => $idKrs],
+                    [
+                        'nilai_angka' => $angka,
+                        'nilai_huruf' => $baris->nilai_huruf,
+                        'nilai_huruf_snapshot' => $baris->nilai_huruf,
+                        'bobot_snapshot' => $baris->bobot,
+                        'sks_snapshot' => $sks,
+                        'diinput_oleh' => $dosen?->kode_dosen,
+                        'updated_at' => now(),
+                    ],
                 );
             }
         });
@@ -79,9 +114,6 @@ class NilaiController extends Controller
     {
         $dosen = DosenProfil::findByAkun((int) $request->user()->id_akun);
 
-        return $dosen !== null && DB::table('kelas')
-            ->where('id_kelas', $idKelas)
-            ->where('kode_dosen', $dosen->kode_dosen)
-            ->exists();
+        return $dosen !== null && DosenProfil::mengampuKelas($dosen->kode_dosen, $idKelas);
     }
 }

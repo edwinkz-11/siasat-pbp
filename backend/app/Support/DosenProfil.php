@@ -13,4 +13,12 @@ class DosenProfil
             ->select(['kode_dosen', 'nidn', 'nama_dosen'])
             ->first();
     }
+
+    public static function mengampuKelas(string $kodeDosen, int $idKelas): bool
+    {
+        return DB::table('dosen_kelas')
+            ->where('id_kelas', $idKelas)
+            ->where('kode_dosen', $kodeDosen)
+            ->exists();
+    }
 }

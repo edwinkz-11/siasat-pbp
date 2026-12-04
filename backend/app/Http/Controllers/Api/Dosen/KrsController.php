@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class KrsController extends Controller
 {
-    // ASUMSI: sesuaikan dengan nilai kolom krs.status di database.
+    // Nilai status sesuai enum di migration krs.
     private const STATUS_MENUNGGU = 'DIAJUKAN';
     private const STATUS_SETUJU = 'DISETUJUI';
     private const STATUS_TOLAK = 'DITOLAK';
@@ -60,6 +60,10 @@ class KrsController extends Controller
 
     private function ubahStatus(Request $request, int $idKrs, string $status, string $pesan): JsonResponse
     {
+        $validated = $request->validate([
+            'keterangan' => ['nullable', 'string', 'max:100'],
+        ]);
+
         $dosen = DosenProfil::findByAkun((int) $request->user()->id_akun);
 
         $krs = DB::table('krs')
@@ -79,7 +83,12 @@ class KrsController extends Controller
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        DB::table('krs')->where('id_krs', $idKrs)->update(['status' => $status]);
+        DB::table('krs')->where('id_krs', $idKrs)->update([
+            'status' => $status,
+            'disetujui_oleh' => $dosen->kode_dosen,
+            'tgl_persetujuan' => now(),
+            'keterangan' => $validated['keterangan'] ?? null,
+        ]);
 
         return response()->json(['message' => $pesan]);
     }

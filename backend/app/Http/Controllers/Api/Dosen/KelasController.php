@@ -12,10 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 class KelasController extends Controller
 {
     /**
-     * Daftar kelas yang diampu dosen pada periode akademik aktif.
-     *
-     * ASUMSI KOLOM (sesuaikan dengan migration): kelas.kode_dosen, kelas.id_periode,
-     * kelas.nama_kelas, matakuliah.nama_mk.
+     * Daftar kelas yang diampu dosen pada periode akademik aktif (via dosen_kelas).
      */
     public function index(Request $request): JsonResponse
     {
@@ -31,13 +28,16 @@ class KelasController extends Controller
             return response()->json(['data' => [], 'periode_aktif' => null]);
         }
 
-        $rows = DB::table('kelas')
+        $rows = DB::table('dosen_kelas')
+            ->join('kelas', 'kelas.id_kelas', '=', 'dosen_kelas.id_kelas')
             ->join('matakuliah', 'matakuliah.kode_mk', '=', 'kelas.kode_mk')
-            ->where('kelas.kode_dosen', $dosen->kode_dosen)
+            ->where('dosen_kelas.kode_dosen', $dosen->kode_dosen)
             ->where('kelas.id_periode', $periodeAktif->id_periode)
             ->select([
                 'kelas.id_kelas',
-                'kelas.nama_kelas',
+                'kelas.kode_kelas',
+                'kelas.kuota',
+                'dosen_kelas.peran',
                 'matakuliah.kode_mk',
                 'matakuliah.nama_mk',
                 'matakuliah.sks',
@@ -56,22 +56,40 @@ class KelasController extends Controller
     }
 
     /**
-     * Detail satu kelas beserta daftar mahasiswa yang KRS-nya disetujui.
+     * Detail satu kelas: info, jadwal, dan mahasiswa yang KRS-nya disetujui.
      */
     public function show(Request $request, int $idKelas): JsonResponse
     {
         $dosen = DosenProfil::findByAkun((int) $request->user()->id_akun);
 
+        if ($dosen === null || ! DosenProfil::mengampuKelas($dosen->kode_dosen, $idKelas)) {
+            return response()->json(['message' => 'Kelas tidak ditemukan.'], Response::HTTP_NOT_FOUND);
+        }
+
         $kelas = DB::table('kelas')
             ->join('matakuliah', 'matakuliah.kode_mk', '=', 'kelas.kode_mk')
             ->where('kelas.id_kelas', $idKelas)
-            ->where('kelas.kode_dosen', $dosen?->kode_dosen)
-            ->select(['kelas.id_kelas', 'kelas.nama_kelas', 'matakuliah.kode_mk', 'matakuliah.nama_mk', 'matakuliah.sks'])
+            ->select([
+                'kelas.id_kelas',
+                'kelas.kode_kelas',
+                'kelas.kuota',
+                'matakuliah.kode_mk',
+                'matakuliah.nama_mk',
+                'matakuliah.sks',
+            ])
             ->first();
 
-        if ($kelas === null) {
-            return response()->json(['message' => 'Kelas tidak ditemukan.'], Response::HTTP_NOT_FOUND);
-        }
+        $jadwal = DB::table('jadwal_kelas')
+            ->leftJoin('ruang', 'ruang.id_ruang', '=', 'jadwal_kelas.id_ruang')
+            ->where('jadwal_kelas.id_kelas', $idKelas)
+            ->select([
+                'jadwal_kelas.hari',
+                'jadwal_kelas.jam_mulai',
+                'jadwal_kelas.jam_selesai',
+                'ruang.kode_ruang',
+                'ruang.nama_ruang',
+            ])
+            ->get();
 
         $mahasiswa = DB::table('krs')
             ->join('mahasiswa', 'mahasiswa.nim', '=', 'krs.nim')
@@ -81,6 +99,8 @@ class KelasController extends Controller
             ->orderBy('mahasiswa.nim')
             ->get();
 
-        return response()->json(['data' => ['kelas' => $kelas, 'mahasiswa' => $mahasiswa]]);
+        return response()->json([
+            'data' => ['kelas' => $kelas, 'jadwal' => $jadwal, 'mahasiswa' => $mahasiswa],
+        ]);
     }
 }
