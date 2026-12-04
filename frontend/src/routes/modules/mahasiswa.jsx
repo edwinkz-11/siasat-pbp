@@ -1,5 +1,11 @@
 import HasilStudiPage from "../../pages/mahasiswa/HasilStudiPage";
+import JadwalKuliahPage from "../../pages/mahasiswa/JadwalKuliahPage";
 import KartuStudiPage from "../../pages/mahasiswa/KartuStudiPage";
+import KeaktifanPage from "../../pages/mahasiswa/KeaktifanPage";
+import RekapPembayaranPage from "../../pages/mahasiswa/RekapPembayaranPage";
+import TagihanPage from "../../pages/mahasiswa/TagihanPage";
+import TranskripPage from "../../pages/mahasiswa/TranskripPage";
+import UnduhJadwalPage from "../../pages/mahasiswa/UnduhJadwalPage";
 import PlaceholderPage from "../../pages/PlaceholderPage";
 
 /**
@@ -48,42 +54,42 @@ const mahasiswaModules = [
     label: "Jadwal Kuliah",
     icon: "schedule",
     group: GROUP,
-    element: <PlaceholderPage title="Jadwal Kuliah" icon="schedule" />,
+    element: <JadwalKuliahPage />,
   },
   {
     path: "unduh-jadwal",
     label: "Unduh Jadwal",
     icon: "download",
     group: GROUP,
-    element: <PlaceholderPage title="Unduh Jadwal" icon="download" />,
+    element: <UnduhJadwalPage />,
   },
   {
     path: "transkrip",
     label: "Transkrip Nilai",
     icon: "transcript",
     group: GROUP,
-    element: <PlaceholderPage title="Transkrip Nilai" icon="transcript" />,
+    element: <TranskripPage />,
   },
   {
     path: "tagihan",
     label: "Tagihan",
     icon: "billing",
     group: GROUP,
-    element: <PlaceholderPage title="Tagihan" icon="billing" />,
+    element: <TagihanPage />,
   },
   {
     path: "rekap-pembayaran",
     label: "Rekap Pembayaran",
     icon: "payment-recap",
     group: GROUP,
-    element: <PlaceholderPage title="Rekap Pembayaran" icon="payment-recap" />,
+    element: <RekapPembayaranPage />,
   },
   {
     path: "keaktifan",
     label: "Keaktifan Mahasiswa",
     icon: "star",
     group: GROUP,
-    element: <PlaceholderPage title="Keaktifan Mahasiswa" icon="star" />,
+    element: <KeaktifanPage />,
   },
 ];
 

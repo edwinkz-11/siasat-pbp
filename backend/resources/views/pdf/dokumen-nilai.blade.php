@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Kartu Hasil Studi - {{ $mahasiswa->nim }}</title>
+    <title>{{ $docTitle }} - {{ $mahasiswa->nim }}</title>
     <style>
         @page {
             margin: 18mm 16mm;
@@ -143,7 +143,7 @@
                 <div class="inst-name">Universitas Kristen Satya Wacana</div>
                 <div class="inst-unit">Biro Administrasi Akademik dan Keuangan</div>
                 <div class="inst-addr">Jl. Diponegoro 52-60, Salatiga 50711</div>
-                <div class="doc-title">Kartu Hasil Studi</div>
+                <div class="doc-title">{{ $docTitle }}</div>
             </td>
         </tr>
     </table>
@@ -154,7 +154,9 @@
         <div>NIM: {{ $mahasiswa->nim }}</div>
         <div>Nama: {{ $mahasiswa->nama }}</div>
         <div>Program Studi: {{ $mahasiswa->nama_prodi }} ({{ $mahasiswa->nama_fakultas }})</div>
-        <div>Periode: {{ $periodeLabel }}</div>
+        @if (! empty($periodeLabel))
+            <div>Periode: {{ $periodeLabel }}</div>
+        @endif
     </div>
 
     <table class="courses-table">
@@ -184,7 +186,7 @@
 
     <div class="summary-totals">
         <div>Total SKS: {{ $totalSks }}</div>
-        <div>IPS: {{ number_format($ips, 2, '.', '') }}</div>
+        <div>{{ $indexLabel }}: {{ number_format($indexValue, 2, '.', '') }}</div>
     </div>
 </body>
 </html>

@@ -72,4 +72,3 @@ function MahasiswaPageShell({ summary, children }) {
 }
 
 export default MahasiswaPageShell;
-

@@ -90,12 +90,14 @@ class HasilStudiController extends Controller
         $logoPath = resource_path('images/uksw-logo-gray.png');
         $logoBase64 = is_file($logoPath) ? base64_encode((string) file_get_contents($logoPath)) : null;
 
-        $pdf = Pdf::loadView('pdf.hasil-studi', [
+        $pdf = Pdf::loadView('pdf.dokumen-nilai', [
+            'docTitle' => 'Kartu Hasil Studi',
             'mahasiswa' => $mahasiswa,
             'periodeLabel' => $periodeLabel,
             'items' => $summary['items'],
             'totalSks' => $summary['total_sks'],
-            'ips' => $summary['ips'],
+            'indexLabel' => 'IPS',
+            'indexValue' => $summary['ips'],
             'logoBase64' => $logoBase64,
         ])->setPaper('a4', 'portrait');
 
@@ -206,33 +208,16 @@ class HasilStudiController extends Controller
         $hasNilai = false;
 
         $items = $rows->map(function (object $row) use (&$totalSks, &$gradedSks, &$totalAk, &$hasNilai): array {
-            $itemHasNilai = $row->id_nilai !== null;
-            $sks = (int) ($itemHasNilai && $row->sks_snapshot !== null ? $row->sks_snapshot : $row->mk_sks);
-            $totalSks += $sks;
+            $item = MahasiswaProfil::mapNilaiItem($row);
+            $totalSks += $item['sks'];
 
-            $nilaiHuruf = null;
-            $bobot = null;
-            $ak = null;
-
-            if ($itemHasNilai) {
+            if ($item['nilai_huruf'] !== null) {
                 $hasNilai = true;
-                $nilaiHuruf = $row->nilai_huruf_snapshot ?? $row->nilai_huruf;
-                $bobot = round((float) ($row->bobot_snapshot ?? $row->skala_bobot ?? 0), 2);
-                $ak = round($sks * $bobot, 2);
-                $gradedSks += $sks;
-                $totalAk += $ak;
+                $gradedSks += $item['sks'];
+                $totalAk += $item['ak'];
             }
 
-            return [
-                'id_krs' => (int) $row->id_krs,
-                'kode_mk' => $row->kode_mk,
-                'nama_mk' => $row->nama_mk,
-                'jenis_ambil' => $row->jenis_ambil,
-                'sks' => $sks,
-                'nilai_huruf' => $nilaiHuruf,
-                'bobot' => $bobot,
-                'ak' => $ak,
-            ];
+            return $item;
         })->values()->all();
 
         $totalAk = round($totalAk, 2);

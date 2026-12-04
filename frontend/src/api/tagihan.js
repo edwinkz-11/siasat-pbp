@@ -1,4 +1,4 @@
-import { apiRequest } from "./client";
+import { apiRequest, downloadPdfFile } from "./client";
 
 const BASE_PATH = "/admin/tagihan";
 
@@ -61,4 +61,55 @@ export function catatPembayaranRequest(id, payload) {
 
 export function batalkanTagihanRequest(id) {
   return apiRequest(`${BASE_PATH}/${id}/batalkan`, { method: "POST" });
+}
+
+export function fetchMahasiswaTagihanRequest() {
+  return apiRequest("/mahasiswa/tagihan", { method: "GET" });
+}
+
+export function terbitkanVaMahasiswaRequest(idTagihan, bank) {
+  return apiRequest(`/mahasiswa/tagihan/${idTagihan}/va`, {
+    method: "POST",
+    body: { bank },
+  });
+}
+
+export function simulasiBayarMahasiswaRequest(idTagihan) {
+  return apiRequest(`/mahasiswa/tagihan/${idTagihan}/simulasi-bayar`, {
+    method: "POST",
+  });
+}
+
+function buildRekapQuery(filters = {}) {
+  const params = new URLSearchParams();
+  const mapping = {
+    id_periode: filters.idPeriode,
+    bulan: filters.bulan,
+    dari_tanggal: filters.dariTanggal,
+    sampai_tanggal: filters.sampaiTanggal,
+    status: filters.status,
+  };
+
+  Object.entries(mapping).forEach(([key, value]) => {
+    if (value) {
+      params.set(key, String(value));
+    }
+  });
+
+  const query = params.toString();
+  return query ? `?${query}` : "";
+}
+
+export function fetchMahasiswaRekapPembayaranRequest(filters = {}) {
+  return apiRequest(`/mahasiswa/rekap-pembayaran${buildRekapQuery(filters)}`, {
+    method: "GET",
+  });
+}
+
+export function downloadMahasiswaRekapPembayaranPdfRequest(filters = {}) {
+  return downloadPdfFile(
+    `/mahasiswa/rekap-pembayaran/pdf${buildRekapQuery(filters)}`,
+    "rekap-pembayaran.pdf",
+    "Gagal mengunduh rekap pembayaran PDF.",
+  );
 }

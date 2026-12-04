@@ -356,21 +356,29 @@ class SiasatDemoSeeder extends Seeder
 
             $categoryIds = [];
 
-            foreach (['Penalaran', 'Organisasi', 'Minat dan Bakat', 'Pengabdian Masyarakat'] as $namaKategori) {
+            foreach ([
+                'ORIENTASI MAHASISWA BARU',
+                'KETERAMPILAN PROFESIONAL',
+                'KETERAMPILAN BERSIFAT KEMANUSIAAN',
+                'KETERAMPILAN PENUNJANG',
+                'PENGEMBANGAN KARIR',
+            ] as $namaKategori) {
                 $categoryIds[] = DB::table('kategori_keaktifan')->insertGetId([
                     'nama_kategori' => $namaKategori,
                 ]);
             }
 
             foreach ([
-                [0, 'Seminar Keamanan Siber', -120, 10],
-                [1, 'Panitia Dies Natalis Fakultas', -90, 20],
-                [3, 'Bakti sosial desa binaan', -40, 15],
-            ] as [$catIndex, $namaKegiatan, $offsetDays, $poin]) {
+                [1, 'Seminar Keamanan Siber', 'PESERTA', 'Fakultas', -120, 10],
+                [2, 'Panitia Dies Natalis Fakultas', 'ANGGOTA', 'Fakultas', -90, 20],
+                [2, 'Bakti sosial desa binaan', 'RUTIN', 'Lokal (Kabupaten/Kota)', -40, 15],
+            ] as [$catIndex, $namaKegiatan, $posisi, $tingkat, $offsetDays, $poin]) {
                 DB::table('keaktifan_mahasiswa')->insert([
                     'nim' => $studentNims[0],
                     'id_kategori' => $categoryIds[$catIndex],
                     'nama_kegiatan' => $namaKegiatan,
+                    'posisi' => $posisi,
+                    'tingkat' => $tingkat,
                     'tanggal_kegiatan' => $now->copy()->addDays($offsetDays)->toDateString(),
                     'poin' => $poin,
                     'created_at' => $now,

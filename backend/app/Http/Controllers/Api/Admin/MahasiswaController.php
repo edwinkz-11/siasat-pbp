@@ -100,7 +100,8 @@ class MahasiswaController extends Controller
         $isUsed = DB::table('registrasi_ulang')->where('nim', $nim)->exists()
             || DB::table('krs')->where('nim', $nim)->exists()
             || DB::table('tagihan')->where('nim', $nim)->exists()
-            || DB::table('keaktifan_mahasiswa')->where('nim', $nim)->exists();
+            || DB::table('keaktifan_mahasiswa')->where('nim', $nim)->exists()
+            || DB::table('pengajuan_kkm')->where('nim', $nim)->exists();
 
         if ($isUsed) {
             return response()->json([
