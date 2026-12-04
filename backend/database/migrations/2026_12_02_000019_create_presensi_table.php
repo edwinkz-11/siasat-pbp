@@ -10,15 +10,14 @@ return new class extends Migration
     {
         Schema::create('presensi', function (Blueprint $table): void {
             $table->id('id_presensi');
-            $table->unsignedBigInteger('id_kelas');
+            $table->unsignedBigInteger('id_pertemuan');
             $table->unsignedBigInteger('id_krs');
-            $table->unsignedSmallInteger('pertemuan_ke');
-            $table->date('tanggal');
             $table->string('status', 10); // HADIR, IZIN, SAKIT, ALPA
+            $table->dateTime('waktu_presensi')->nullable();
             $table->timestamps();
 
-            $table->unique(['id_krs', 'pertemuan_ke']);
-            $table->index(['id_kelas', 'pertemuan_ke']);
+            $table->unique(['id_pertemuan', 'id_krs']);
+            $table->index('id_pertemuan');
         });
     }
 
