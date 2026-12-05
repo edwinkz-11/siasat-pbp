@@ -1,19 +1,13 @@
 import { useCallback, useEffect, useState } from "react";
 import { fetchMeRequest, loginRequest, logoutRequest } from "../api/auth";
-import { getStoredToken, setStoredToken } from "../api/client";
 import { AuthContext } from "./auth-context";
 
 export function AuthProvider({ children }) {
   const [akun, setAkun] = useState(null);
-  const [isLoading, setIsLoading] = useState(() => Boolean(getStoredToken()));
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
-    const token = getStoredToken();
-
-    if (!token) {
-      return undefined;
-    }
 
     fetchMeRequest()
       .then((data) => {
@@ -23,7 +17,6 @@ export function AuthProvider({ children }) {
       })
       .catch(() => {
         if (active) {
-          setStoredToken(null);
           setAkun(null);
         }
       })
@@ -40,18 +33,14 @@ export function AuthProvider({ children }) {
 
   const login = useCallback(async (credentials) => {
     const data = await loginRequest(credentials);
-    setStoredToken(data.token);
     setAkun(data.akun);
     return data.akun;
   }, []);
 
   const logout = useCallback(async () => {
     try {
-      if (getStoredToken()) {
-        await logoutRequest();
-      }
+      await logoutRequest();
     } finally {
-      setStoredToken(null);
       setAkun(null);
     }
   }, []);
@@ -62,4 +51,3 @@ export function AuthProvider({ children }) {
     </AuthContext.Provider>
   );
 }
-

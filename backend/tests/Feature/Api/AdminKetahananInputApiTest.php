@@ -16,7 +16,7 @@ beforeEach(function (): void {
  */
 function tagihanDenganVa(): int
 {
-    $id = test()->withToken(test()->adminToken)->postJson('/api/admin/tagihan', [
+    $id = test()->actingAs(test()->adminToken)->postJson('/api/admin/tagihan', [
         'nim' => '672025002',
         'id_periode' => 1,
         'jenis' => 'REGISTRASI',
@@ -27,7 +27,7 @@ function tagihanDenganVa(): int
         ],
     ])->assertCreated()->json('data.id_tagihan');
 
-    test()->withToken(test()->adminToken)->postJson("/api/admin/tagihan/{$id}/va")->assertCreated();
+    test()->actingAs(test()->adminToken)->postJson("/api/admin/tagihan/{$id}/va")->assertCreated();
 
     return $id;
 }
@@ -35,7 +35,7 @@ function tagihanDenganVa(): int
 // ------------------------------------------------------------------ ID ekstrem (D-01)
 
 test('an id beyond the integer range is a plain 404, never a server error', function (string $method, string $path) {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->json($method, "/api/admin/{$path}")
         ->assertNotFound();
 })->with(function () {
@@ -50,13 +50,13 @@ test('an id beyond the integer range is a plain 404, never a server error', func
 });
 
 test('the largest 18 digit id still reaches the controller and reports not found', function () {
-    $this->withToken($this->adminToken)->deleteJson('/api/admin/ruang/999999999999999999')->assertNotFound();
+    $this->actingAs($this->adminToken)->deleteJson('/api/admin/ruang/999999999999999999')->assertNotFound();
 });
 
 // ------------------------------------------------------------------ Boolean bukan angka (D-02)
 
 test('a JSON boolean is rejected on integer fields instead of being stored as 1', function (string $path, array $payload, string $field) {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson("/api/admin/{$path}", $payload)
         ->assertUnprocessable()
         ->assertJsonValidationErrors($field);
@@ -70,7 +70,7 @@ test('a JSON boolean is rejected on integer fields instead of being stored as 1'
 // ------------------------------------------------------------------ Jendela periode (D-03)
 
 test('registration and KRS windows must stay near their semester', function (array $override, string $field) {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/periode', array_merge([
             'tahun_ajaran' => '2050/2051',
             'tipe_semester' => 'GANJIL',
@@ -93,22 +93,22 @@ test('registration and KRS windows must stay near their semester', function (arr
 // ------------------------------------------------------------------ Pencarian literal (D-05)
 
 test('search terms are matched literally, so percent and underscore are not wildcards', function (string $endpoint) {
-    $this->withToken($this->adminToken)->getJson("{$endpoint}?q=%25")->assertOk()->assertJsonCount(0, 'data');
-    $this->withToken($this->adminToken)->getJson("{$endpoint}?q=_")->assertOk()->assertJsonCount(0, 'data');
-    $this->withToken($this->adminToken)->getJson("{$endpoint}?q=Andreas")->assertOk()->assertJsonCount(1, 'data');
+    $this->actingAs($this->adminToken)->getJson("{$endpoint}?q=%25")->assertOk()->assertJsonCount(0, 'data');
+    $this->actingAs($this->adminToken)->getJson("{$endpoint}?q=_")->assertOk()->assertJsonCount(0, 'data');
+    $this->actingAs($this->adminToken)->getJson("{$endpoint}?q=Andreas")->assertOk()->assertJsonCount(1, 'data');
 })->with(['/api/admin/administrasi']);
 
 test('the invoice and activity search also treats wildcards literally', function (string $endpoint) {
     tagihanDenganVa();
     DB::table('keaktifan_mahasiswa')->count();
 
-    $this->withToken($this->adminToken)->getJson("{$endpoint}?q=%25")->assertOk()->assertJsonCount(0, 'data');
+    $this->actingAs($this->adminToken)->getJson("{$endpoint}?q=%25")->assertOk()->assertJsonCount(0, 'data');
 })->with(['/api/admin/tagihan', '/api/admin/keaktifan']);
 
 // ------------------------------------------------------------------ Filter tak dikenal (D-06)
 
 test('an unknown filter value is a 422 instead of an empty list', function (string $url, string $field) {
-    $this->withToken($this->adminToken)->getJson($url)->assertUnprocessable()->assertJsonValidationErrors($field);
+    $this->actingAs($this->adminToken)->getJson($url)->assertUnprocessable()->assertJsonValidationErrors($field);
 })->with([
     'tagihan status' => ['/api/admin/tagihan?status=ABCD', 'status'],
     'tagihan jenis' => ['/api/admin/tagihan?jenis=XYZ', 'jenis'],
@@ -120,8 +120,8 @@ test('an unknown filter value is a 422 instead of an empty list', function (stri
 test('known filter values still work', function () {
     tagihanDenganVa();
 
-    $this->withToken($this->adminToken)->getJson('/api/admin/tagihan?status=BELUM_LUNAS&jenis=REGISTRASI')->assertOk();
-    $this->withToken($this->adminToken)->getJson('/api/admin/administrasi?status_akademik=AKTIF')->assertOk();
+    $this->actingAs($this->adminToken)->getJson('/api/admin/tagihan?status=BELUM_LUNAS&jenis=REGISTRASI')->assertOk();
+    $this->actingAs($this->adminToken)->getJson('/api/admin/administrasi?status_akademik=AKTIF')->assertOk();
 });
 
 // ------------------------------------------------------------------ Celah dari mutation testing (M04, M11)
@@ -129,7 +129,7 @@ test('known filter values still work', function () {
 test('a payment that differs from the virtual account by one cent or one rupiah is refused', function (float $nominal) {
     $id = tagihanDenganVa();
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson("/api/admin/tagihan/{$id}/pembayaran", ['channel' => 'ATM', 'ref_bank' => 'SEN-1', 'nominal_bayar' => $nominal])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('nominal_bayar');
@@ -141,12 +141,12 @@ test('a payment that differs from the virtual account by one cent or one rupiah 
 test('an activity dated tomorrow is refused while today is accepted', function () {
     $payload = ['nim' => '672025002', 'id_kategori' => 1, 'nama_kegiatan' => 'Uji tanggal', 'poin' => 5];
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/keaktifan', $payload + ['tanggal_kegiatan' => now()->addDay()->toDateString()])
         ->assertUnprocessable()
         ->assertJsonValidationErrors('tanggal_kegiatan');
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/keaktifan', $payload + ['tanggal_kegiatan' => now()->toDateString()])
         ->assertCreated();
 });

@@ -11,7 +11,7 @@ beforeEach(function (): void {
 });
 
 test('only mahasiswa can access mahasiswa registrasi ulang endpoints', function (?string $username, string $method, string $path) {
-    $request = $username === null ? $this : $this->withToken(loginAs($username));
+    $request = $username === null ? $this : $this->actingAs(loginAs($username));
 
     $response = $request->json($method, $path, []);
 
@@ -29,7 +29,7 @@ test('returns BELUM preview with computed semester_ke and beban_sks_maks from la
     $token = loginAs('672025002');
 
     // Seeded 672025002 has 2 prior completed registrations and past2 IPS = (3*2.5 + 3*3.5) / 6 = 3.00 => 24 sks
-    $this->withToken($token)
+    $this->actingAs($token)
         ->getJson('/api/mahasiswa/registrasi-ulang')
         ->assertOk()
         ->assertJsonPath('data.mahasiswa.nim', '672025002')
@@ -45,7 +45,7 @@ test('confirms registrasi ulang, updates banner, creates registration invoice, a
     $token = loginAs('672025002');
     $activePeriodeId = (int) DB::table('periode_akademik')->where('is_aktif', true)->value('id_periode');
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->postJson('/api/mahasiswa/registrasi-ulang')
         ->assertOk()
         ->assertJsonPath('message', 'Registrasi ulang selesai. Tagihan sudah terbentuk.')
@@ -75,7 +75,7 @@ test('confirms registrasi ulang, updates banner, creates registration invoice, a
 
     expect(DB::table('tagihan_detail')->where('id_tagihan', $tagihan->id_tagihan)->count())->toBe(2);
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->postJson('/api/mahasiswa/registrasi-ulang')
         ->assertConflict();
 });
@@ -85,7 +85,7 @@ test('blocks confirmation when student is inactive or outside schedule window', 
 
     DB::table('mahasiswa')->where('nim', '672025002')->update(['status_akademik' => 'CUTI']);
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->postJson('/api/mahasiswa/registrasi-ulang')
         ->assertUnprocessable();
 
@@ -95,7 +95,7 @@ test('blocks confirmation when student is inactive or outside schedule window', 
         'reg_ulang_tutup' => now()->addDays(10),
     ]);
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->postJson('/api/mahasiswa/registrasi-ulang')
         ->assertUnprocessable();
 });

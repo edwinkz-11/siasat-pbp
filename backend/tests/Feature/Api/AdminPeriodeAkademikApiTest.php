@@ -33,7 +33,7 @@ beforeEach(function (): void {
 });
 
 test('only admin can reach the periode endpoints', function (?string $username) {
-    $request = $username === null ? $this : $this->withToken(loginAs($username));
+    $request = $username === null ? $this : $this->actingAs(loginAs($username));
 
     $response = $request->getJson('/api/admin/periode');
 
@@ -47,7 +47,7 @@ test('only admin can reach the periode endpoints', function (?string $username) 
 test('lists periods newest first with the state of each time window', function () {
     Carbon::setTestNow(Carbon::parse('2026-12-02 12:00:00'));
 
-    $response = $this->withToken($this->adminToken)->getJson('/api/admin/periode');
+    $response = $this->actingAs($this->adminToken)->getJson('/api/admin/periode');
 
     $response->assertOk()
         ->assertJsonCount(3, 'data')
@@ -63,14 +63,14 @@ test('lists periods newest first with the state of each time window', function (
 });
 
 test('reports a window that has not opened yet', function () {
-    $idPeriode = $this->withToken($this->adminToken)
+    $idPeriode = $this->actingAs($this->adminToken)
         ->postJson('/api/admin/periode', validPeriodePayload())
         ->assertCreated()
         ->json('data.id_periode');
 
     Carbon::setTestNow(Carbon::parse('2027-06-01 09:00:00'));
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->getJson('/api/admin/periode')
         ->assertOk()
         ->assertJsonFragment(['id_periode' => $idPeriode, 'status_reg_ulang' => 'BELUM_DIBUKA']);
@@ -79,7 +79,7 @@ test('reports a window that has not opened yet', function () {
 });
 
 test('creates an inactive period and stores the given schedule', function () {
-    $response = $this->withToken($this->adminToken)
+    $response = $this->actingAs($this->adminToken)
         ->postJson('/api/admin/periode', validPeriodePayload());
 
     $response->assertCreated()
@@ -96,7 +96,7 @@ test('creates an inactive period and stores the given schedule', function () {
 });
 
 test('rejects invalid period data', function (array $overrides, string $errorField) {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/periode', validPeriodePayload($overrides))
         ->assertUnprocessable()
         ->assertJsonValidationErrors($errorField);
@@ -116,7 +116,7 @@ test('updates a period and lets it keep its own tahun ajaran and semester', func
         ->where('tahun_ajaran', '2026/2027')
         ->value('id_periode');
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->putJson("/api/admin/periode/{$idPeriode}", validPeriodePayload([
             'tahun_ajaran' => '2026/2027',
             'krs_tutup' => '2027-09-15T17:00',
@@ -127,7 +127,7 @@ test('updates a period and lets it keep its own tahun ajaran and semester', func
 });
 
 test('returns not found for an unknown period', function (string $method, string $suffix) {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->json($method, "/api/admin/periode/9999{$suffix}", validPeriodePayload())
         ->assertNotFound();
 })->with([
@@ -138,11 +138,11 @@ test('returns not found for an unknown period', function (string $method, string
 ]);
 
 test('activating a period deactivates the previous one', function () {
-    $idBaru = $this->withToken($this->adminToken)
+    $idBaru = $this->actingAs($this->adminToken)
         ->postJson('/api/admin/periode', validPeriodePayload())
         ->json('data.id_periode');
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson("/api/admin/periode/{$idBaru}/aktifkan")
         ->assertOk()
         ->assertJsonPath('data.is_aktif', true);
@@ -154,7 +154,7 @@ test('activating a period deactivates the previous one', function () {
 test('deactivating the active period leaves no active period', function () {
     $idAktif = DB::table('periode_akademik')->where('is_aktif', true)->value('id_periode');
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson("/api/admin/periode/{$idAktif}/nonaktifkan")
         ->assertOk()
         ->assertJsonPath('data.is_aktif', false);
@@ -163,11 +163,11 @@ test('deactivating the active period leaves no active period', function () {
 });
 
 test('deletes an unused inactive period', function () {
-    $idPeriode = $this->withToken($this->adminToken)
+    $idPeriode = $this->actingAs($this->adminToken)
         ->postJson('/api/admin/periode', validPeriodePayload())
         ->json('data.id_periode');
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->deleteJson("/api/admin/periode/{$idPeriode}")
         ->assertOk();
 
@@ -177,7 +177,7 @@ test('deletes an unused inactive period', function () {
 test('refuses to delete an active period or one used by other data', function (string $where, string $value) {
     $idPeriode = DB::table('periode_akademik')->where($where, $value)->value('id_periode');
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->deleteJson("/api/admin/periode/{$idPeriode}")
         ->assertConflict();
 

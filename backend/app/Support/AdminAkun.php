@@ -2,7 +2,6 @@
 
 namespace App\Support;
 
-use App\Models\Akun;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 
@@ -31,22 +30,21 @@ class AdminAkun
     }
 
     /**
-     * Sign the account out everywhere by removing its API tokens.
+     * Sign the account out everywhere by removing its database sessions.
      */
-    public static function cabutToken(int $idAkun): void
+    public static function cabutSesi(int $idAkun): void
     {
-        DB::table('personal_access_tokens')
-            ->where('tokenable_type', Akun::class)
-            ->where('tokenable_id', $idAkun)
+        DB::table('sessions')
+            ->where('user_id', $idAkun)
             ->delete();
     }
 
     /**
-     * Remove an account together with its tokens.
+     * Remove an account together with its sessions.
      */
     public static function hapus(int $idAkun): void
     {
-        self::cabutToken($idAkun);
+        self::cabutSesi($idAkun);
 
         DB::table('akun')->where('id_akun', $idAkun)->delete();
     }

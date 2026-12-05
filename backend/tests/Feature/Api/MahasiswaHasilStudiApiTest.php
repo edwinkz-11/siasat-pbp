@@ -13,7 +13,7 @@ beforeEach(function (): void {
 });
 
 test('only mahasiswa can access hasil studi endpoints', function (?string $username, string $path) {
-    $request = $username === null ? $this : $this->withToken(loginAs($username));
+    $request = $username === null ? $this : $this->actingAs(loginAs($username));
 
     $response = $request->getJson($path);
 
@@ -34,7 +34,7 @@ test('defaults to latest graded period and computes totals and ips', function ()
         ->where('tipe_semester', 'GENAP')
         ->value('id_periode');
 
-    $response = $this->withToken($token)
+    $response = $this->actingAs($token)
         ->getJson('/api/mahasiswa/hasil-studi')
         ->assertOk()
         ->assertJsonPath('data.selected_id_periode', $genapId)
@@ -59,7 +59,7 @@ test('shows ungraded approved courses with null grade fields and blocks pdf when
     $token = loginAs('672025001');
     $activePeriodeId = (int) DB::table('periode_akademik')->where('is_aktif', true)->value('id_periode');
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->getJson("/api/mahasiswa/hasil-studi?id_periode={$activePeriodeId}")
         ->assertOk()
         ->assertJsonPath('data.selected_id_periode', $activePeriodeId)
@@ -70,7 +70,7 @@ test('shows ungraded approved courses with null grade fields and blocks pdf when
         ->assertJsonPath('data.items.0.bobot', null)
         ->assertJsonPath('data.items.0.ak', null);
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->getJson("/api/mahasiswa/hasil-studi/pdf?id_periode={$activePeriodeId}")
         ->assertUnprocessable();
 });
@@ -78,7 +78,7 @@ test('shows ungraded approved courses with null grade fields and blocks pdf when
 test('exports kartu hasil studi pdf for graded period', function () {
     $token = loginAs('672025001');
 
-    $pdfResponse = $this->withToken($token)
+    $pdfResponse = $this->actingAs($token)
         ->get('/api/mahasiswa/hasil-studi/pdf');
 
     $pdfResponse->assertOk()

@@ -8,19 +8,20 @@ use App\Http\Requests\Auth\ForgotPasswordRequest;
 use App\Http\Requests\Auth\LoginRequest;
 use App\Http\Requests\Auth\ResetPasswordRequest;
 use App\Models\Akun;
+use App\Support\AdminAkun;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
-use Laravel\Sanctum\PersonalAccessToken;
 use Symfony\Component\HttpFoundation\Response;
 
 class AuthController extends Controller
 {
     /**
-     * Authenticate an account using username or email and issue a Sanctum token.
+     * Authenticate an account using username or email and start a stateful session.
      */
     public function login(LoginRequest $request): JsonResponse
     {
@@ -46,11 +47,13 @@ class AuthController extends Controller
         }
 
         $akun->forceFill(['last_login' => now()])->save();
-        $token = $akun->createToken('siasat-spa')->plainTextToken;
+        Auth::guard('web')->login($akun);
+
+        if ($request->hasSession()) {
+            $request->session()->regenerate();
+        }
 
         return response()->json([
-            'token' => $token,
-            'token_type' => 'Bearer',
             'akun' => $this->formatAkunPayload($akun),
         ]);
     }
@@ -69,11 +72,7 @@ class AuthController extends Controller
         }
 
         if (! $akun->is_aktif) {
-            $token = $akun->currentAccessToken();
-
-            if ($token instanceof PersonalAccessToken) {
-                $token->delete();
-            }
+            $this->invalidateCurrentSession($request);
 
             return response()->json([
                 'message' => 'Akun tidak aktif. Hubungi bagian administrasi.',
@@ -86,19 +85,11 @@ class AuthController extends Controller
     }
 
     /**
-     * Revoke the active Sanctum token for the current session.
+     * Log out the authenticated account and invalidate the current session.
      */
     public function logout(Request $request): JsonResponse
     {
-        $akun = $request->user();
-
-        if ($akun instanceof Akun) {
-            $token = $akun->currentAccessToken();
-
-            if ($token instanceof PersonalAccessToken) {
-                $token->delete();
-            }
-        }
+        $this->invalidateCurrentSession($request);
 
         return response()->json([
             'message' => 'Berhasil keluar dari sesi.',
@@ -211,7 +202,7 @@ class AuthController extends Controller
                 'password_hash' => Hash::make($validated['password']),
             ])->save();
 
-            $akun->tokens()->delete();
+            AdminAkun::cabutSesi($akun->id_akun);
         });
 
         return response()->json([
@@ -290,5 +281,15 @@ class AuthController extends Controller
             ->first();
 
         return $row !== null ? (array) $row : null;
+    }
+
+    private function invalidateCurrentSession(Request $request): void
+    {
+        Auth::guard('web')->logout();
+
+        if ($request->hasSession()) {
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
     }
 }

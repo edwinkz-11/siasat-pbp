@@ -13,7 +13,7 @@ beforeEach(function (): void {
 });
 
 test('only mahasiswa can access keaktifan endpoints', function (?string $username) {
-    $request = $username === null ? $this : $this->withToken(loginAs($username));
+    $request = $username === null ? $this : $this->actingAs(loginAs($username));
 
     $response = $request->getJson('/api/mahasiswa/keaktifan');
 
@@ -27,7 +27,7 @@ test('only mahasiswa can access keaktifan endpoints', function (?string $usernam
 test('returns 5 grouped kkm rumpun with student activities and total points', function () {
     $token = loginAs('672025001');
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->getJson('/api/mahasiswa/keaktifan')
         ->assertOk()
         ->assertJsonPath('data.mahasiswa.nim', '672025001')
@@ -47,7 +47,7 @@ test('stores a valid pengajuan kkm with evidence file and lets the student downl
     $token = loginAs('672025004');
     $file = UploadedFile::fake()->create('sertifikat-lomba.pdf', 120, 'application/pdf');
 
-    $createResponse = $this->withToken($token)
+    $createResponse = $this->actingAs($token)
         ->post('/api/mahasiswa/keaktifan/pengajuan', [
             'jenis_kegiatan' => 'KETERAMPILAN PROFESIONAL',
             'kegiatan' => 'KEGIATAN ILMIAH (SEMINAR, WORKSHOP, KONFERENSI, LOKAKARYA, DISKUSI)',
@@ -64,7 +64,7 @@ test('stores a valid pengajuan kkm with evidence file and lets the student downl
 
     $idPengajuan = $createResponse->json('data.id_pengajuan');
 
-    $buktiResponse = $this->withToken($token)
+    $buktiResponse = $this->actingAs($token)
         ->get("/api/mahasiswa/keaktifan/pengajuan/{$idPengajuan}/bukti")
         ->assertOk();
 
@@ -73,7 +73,7 @@ test('stores a valid pengajuan kkm with evidence file and lets the student downl
     // Another student cannot download this student's evidence file.
     $this->app['auth']->forgetGuards();
     $otherToken = loginAs('672025001');
-    $this->withToken($otherToken)
+    $this->actingAs($otherToken)
         ->getJson("/api/mahasiswa/keaktifan/pengajuan/{$idPengajuan}/bukti")
         ->assertNotFound();
 });
@@ -81,7 +81,7 @@ test('stores a valid pengajuan kkm with evidence file and lets the student downl
 test('rejects mismatched dropdown combination or unsupported evidence file', function () {
     $token = loginAs('672025004');
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->post('/api/mahasiswa/keaktifan/pengajuan', [
             'jenis_kegiatan' => 'PENGEMBANGAN KARIR',
             'kegiatan' => 'PENELITIAN',

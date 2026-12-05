@@ -44,7 +44,7 @@ function AppShell() {
     try {
       await logout();
     } catch {
-      // Token lokal sudah dihapus oleh logout, jadi tetap lanjut ke halaman login.
+      // Sesi lokal sudah dibersihkan oleh logout, jadi tetap lanjut ke halaman login.
     }
 
     navigate("/login", { replace: true });

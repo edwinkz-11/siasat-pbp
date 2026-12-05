@@ -1,4 +1,4 @@
-import { apiRequest, getStoredToken } from "./client";
+import { apiFetch, apiRequest } from "./client";
 
 export function fetchMahasiswaKeaktifanRequest() {
   return apiRequest("/mahasiswa/keaktifan", { method: "GET" });
@@ -12,14 +12,12 @@ export function createPengajuanKkmRequest(formData) {
 }
 
 export async function openBuktiPengajuanRequest(idPengajuan) {
-  const token = getStoredToken();
-  const response = await fetch(
-    `/api/mahasiswa/keaktifan/pengajuan/${idPengajuan}/bukti`,
+  const response = await apiFetch(
+    `/mahasiswa/keaktifan/pengajuan/${idPengajuan}/bukti`,
     {
       method: "GET",
       headers: {
         Accept: "*/*",
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
     },
   );
