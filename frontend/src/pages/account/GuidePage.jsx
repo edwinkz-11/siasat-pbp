@@ -7,11 +7,11 @@ const GUIDE_ITEMS = [
   },
   {
     title: "Memakai menu",
-    text: "Menu di sebelah kiri dikelompokkan sesuai fungsinya. Beberapa menu masih dalam pengembangan dan akan terisi bertahap.",
+    text: "Menu ada di sebelah kiri. Di layar sempit, buka lewat tombol tiga garis di kiri atas.",
   },
   {
     title: "Mengganti kata sandi",
-    text: "Buka Ganti Password di kelompok Pengaturan. Kata sandi baru minimal 8 karakter dan harus berbeda dari kata sandi lama.",
+    text: "Buka Ganti Password di menu paling bawah. Kata sandi baru minimal 8 karakter dan harus berbeda dari kata sandi lama.",
   },
   {
     title: "Lupa kata sandi",
@@ -23,7 +23,7 @@ const GUIDE_ITEMS = [
   },
   {
     title: "Keluar",
-    text: "Pilih Logout di bagian bawah menu setelah selesai, terutama jika memakai komputer bersama.",
+    text: "Pilih Logout di kanan atas setelah selesai, terutama jika memakai komputer bersama.",
   },
 ];
 

@@ -120,7 +120,8 @@ function TranskripKkmSection({ rumpun, totalPoin }) {
                   </tr>
                   {group.items.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="kkm-empty-cell">
+                      <td />
+                      <td colSpan={4} className="kkm-group-empty">
                         Belum ada kegiatan pada rumpun ini.
                       </td>
                     </tr>

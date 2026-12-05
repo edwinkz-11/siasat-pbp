@@ -128,7 +128,7 @@ function JadwalKuliahPage() {
 
       <section className="app-card app-card--flush">
         <div className="app-table-wrap">
-          <table className="app-table ks-table jd-table">
+          <table className="app-table ks-table jd-table jd-table--jadwal">
             <thead>
               <tr>
                 <th scope="col">No</th>
@@ -139,7 +139,7 @@ function JadwalKuliahPage() {
                 <th scope="col">Hari</th>
                 <th scope="col">Jam</th>
                 <th scope="col">Ruang</th>
-                <th scope="col" className="jd-col-right">
+                <th scope="col" className="jd-col-center">
                   Kehadiran (Hadir/Pertemuan)
                 </th>
                 <th scope="col">File RPS</th>
@@ -211,7 +211,7 @@ function JadwalKuliahPage() {
                         `rg-${item.id_krs}`,
                       )}
                     </td>
-                    <td className="jd-col-right">
+                    <td className="jd-col-center">
                       {item.hadir_count} dari {item.pertemuan_count}
                     </td>
                     <td>
@@ -222,6 +222,7 @@ function JadwalKuliahPage() {
                               key={file.id_file}
                               type="button"
                               className="jd-text-button"
+                              title={file.nama_file}
                               onClick={() =>
                                 handleDownloadRps(item.id_kelas, file)
                               }
