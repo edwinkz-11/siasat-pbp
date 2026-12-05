@@ -1,5 +1,6 @@
 import InputNilaiPage from "../../pages/dosen/InputNilaiPage";
 import KelasSayaPage from "../../pages/dosen/KelasSayaPage";
+import MateriPage from "../../pages/dosen/MateriPage";
 import PersetujuanKrsPage from "../../pages/dosen/PersetujuanKrsPage";
 import PresensiPage from "../../pages/dosen/PresensiPage";
 
@@ -19,6 +20,13 @@ const dosenModules = [
     icon: "attendance",
     group: GROUP,
     element: <PresensiPage />,
+  },
+  {
+    path: "materi",
+    label: "Materi Kelas",
+    icon: "file",
+    group: GROUP,
+    element: <MateriPage />,
   },
   {
     path: "nilai",

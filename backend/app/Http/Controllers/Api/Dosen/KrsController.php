@@ -70,7 +70,7 @@ class KrsController extends Controller
             ->join('mahasiswa', 'mahasiswa.nim', '=', 'krs.nim')
             ->where('krs.id_krs', $idKrs)
             ->where('mahasiswa.kode_dosen_pa', $dosen?->kode_dosen)
-            ->select('krs.id_krs', 'krs.status')
+            ->select('krs.id_krs', 'krs.status', 'mahasiswa.status_akademik')
             ->first();
 
         if ($krs === null) {
@@ -80,6 +80,12 @@ class KrsController extends Controller
         if ($krs->status !== self::STATUS_MENUNGGU) {
             return response()->json([
                 'message' => 'KRS ini sudah diproses.',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        if ($status === self::STATUS_SETUJU && $krs->status_akademik !== 'AKTIF') {
+            return response()->json([
+                'message' => 'Mahasiswa ini tidak berstatus aktif sehingga KRS tidak dapat disetujui. KRS masih dapat ditolak.',
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
