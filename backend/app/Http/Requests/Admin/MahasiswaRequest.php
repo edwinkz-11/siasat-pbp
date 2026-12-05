@@ -88,6 +88,11 @@ class MahasiswaRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
+                if ($this->route('nim') !== null && ! $validator->errors()->has('id_prodi')) {
+                    $this->checkPindahProdi($validator, strtoupper((string) $this->route('nim')));
+                }
+            },
+            function (Validator $validator): void {
                 if ($this->route('nim') !== null || $validator->errors()->has('nim')) {
                     return;
                 }
@@ -97,6 +102,30 @@ class MahasiswaRequest extends FormRequest
                 }
             },
         ];
+    }
+
+    /**
+     * Enrolments of the active period belong to courses of the current study programme.
+     */
+    private function checkPindahProdi(Validator $validator, string $nim): void
+    {
+        $prodiSekarang = DB::table('mahasiswa')->where('nim', $nim)->value('id_prodi');
+
+        if ($prodiSekarang === null || (int) $prodiSekarang === (int) $this->input('id_prodi')) {
+            return;
+        }
+
+        $jumlah = DB::table('krs')
+            ->join('kelas', 'kelas.id_kelas', '=', 'krs.id_kelas')
+            ->join('periode_akademik', 'periode_akademik.id_periode', '=', 'kelas.id_periode')
+            ->where('krs.nim', $nim)
+            ->where('periode_akademik.is_aktif', true)
+            ->whereIn('krs.status', ['DIAJUKAN', 'DISETUJUI'])
+            ->count();
+
+        if ($jumlah > 0) {
+            $validator->errors()->add('id_prodi', "Program studi tidak dapat diubah karena mahasiswa masih memiliki {$jumlah} KRS pada periode aktif.");
+        }
     }
 
     /**

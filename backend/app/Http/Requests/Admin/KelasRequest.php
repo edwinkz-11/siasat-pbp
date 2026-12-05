@@ -78,6 +78,8 @@ class KelasRequest extends FormRequest
             $rules['kode_mk'] = ['required', 'string', Rule::exists('matakuliah', 'kode_mk')];
             $rules['id_periode'] = ['required', 'integer', Rule::exists('periode_akademik', 'id_periode')];
             $rules['kode_kelas'] = ['required', 'string', 'max:5', 'regex:/^[A-Z0-9]+$/'];
+        } else {
+            $rules['konfirmasi_bentrok'] = ['nullable', 'integer', 'in:1'];
         }
 
         return $rules;
@@ -115,6 +117,10 @@ class KelasRequest extends FormRequest
                 $this->checkJadwalSendiri($validator);
                 $this->checkBentrokRuang($validator, $idPeriode, $kelas?->id_kelas);
                 $this->checkBentrokDosen($validator, $idPeriode, $kelas?->id_kelas);
+
+                if ($kelas !== null && $validator->errors()->isEmpty() && (int) $this->input('konfirmasi_bentrok') !== 1) {
+                    $this->checkBentrokMahasiswa($validator, $idPeriode, (int) $kelas->id_kelas);
+                }
             },
         ];
     }
@@ -218,6 +224,73 @@ class KelasRequest extends FormRequest
     }
 
     /**
+     * Moving a class may make enrolled students clash. That is sometimes unavoidable, so instead of a hard
+     * refusal the admin sees who is affected and may confirm. Clashes that already exist are not reported again.
+     */
+    private function checkBentrokMahasiswa(Validator $validator, int $idPeriode, int $idKelas): void
+    {
+        $jadwalLain = DB::table('krs as ini')
+            ->join('krs as lain', 'lain.nim', '=', 'ini.nim')
+            ->join('kelas', 'kelas.id_kelas', '=', 'lain.id_kelas')
+            ->join('jadwal_kelas', 'jadwal_kelas.id_kelas', '=', 'kelas.id_kelas')
+            ->join('mahasiswa', 'mahasiswa.nim', '=', 'ini.nim')
+            ->where('ini.id_kelas', $idKelas)
+            ->where('lain.id_kelas', '!=', $idKelas)
+            ->where('kelas.id_periode', $idPeriode)
+            ->whereIn('ini.status', ['DIAJUKAN', 'DISETUJUI'])
+            ->whereIn('lain.status', ['DIAJUKAN', 'DISETUJUI'])
+            ->orderBy('ini.nim')
+            ->orderBy('kelas.kode_mk')
+            ->orderBy('jadwal_kelas.hari')
+            ->orderBy('jadwal_kelas.jam_mulai')
+            ->select('ini.nim', 'mahasiswa.nama', 'kelas.id_kelas', 'kelas.kode_mk', 'kelas.kode_kelas', 'jadwal_kelas.hari', 'jadwal_kelas.jam_mulai', 'jadwal_kelas.jam_selesai')
+            ->get();
+
+        $jadwalSekarang = DB::table('jadwal_kelas')->where('id_kelas', $idKelas)->get()
+            ->map(fn (object $row): array => $this->slot($row))->all();
+        $jadwalBaru = $this->input('jadwal');
+
+        $bentrokDengan = fn (array $jadwal): \Closure => function (object $row) use ($jadwal): bool {
+            $slot = $this->slot($row);
+
+            return collect($jadwal)->contains(fn (array $milik): bool => $this->bertabrakan($milik, $slot));
+        };
+        $kunci = fn (object $row): string => $row->nim.'|'.$row->id_kelas;
+
+        $sudahBentrok = $jadwalLain->filter($bentrokDengan($jadwalSekarang))->map($kunci)->flip();
+
+        $baru = $jadwalLain->filter($bentrokDengan($jadwalBaru))
+            ->reject(fn (object $row): bool => $sudahBentrok->has($kunci($row)))
+            ->unique($kunci)
+            ->values();
+
+        foreach ($baru->take(20) as $row) {
+            $validator->errors()->add(
+                'bentrok_mahasiswa',
+                "{$row->nim} {$row->nama}: bentrok dengan {$row->kode_mk} kelas {$row->kode_kelas} pada ".$this->waktu($row->hari, $row).'.',
+            );
+        }
+
+        if ($baru->count() > 20) {
+            $validator->errors()->add('bentrok_mahasiswa', 'Dan '.($baru->count() - 20).' bentrok lainnya.');
+        }
+    }
+
+    /**
+     * A stored schedule row in the same shape as a submitted one.
+     *
+     * @return array{hari: int, jam_mulai: string, jam_selesai: string}
+     */
+    private function slot(object $row): array
+    {
+        return [
+            'hari' => (int) $row->hari,
+            'jam_mulai' => substr((string) $row->jam_mulai, 0, 5),
+            'jam_selesai' => substr((string) $row->jam_selesai, 0, 5),
+        ];
+    }
+
+    /**
      * Schedules of other classes in the same period that overlap the given row on the same day.
      *
      * @param  array<string, mixed>  $baris
@@ -274,6 +347,8 @@ class KelasRequest extends FormRequest
             'dosen.*.kode_dosen.exists' => 'Dosen yang dipilih tidak ditemukan.',
             'dosen.*.peran.in' => 'Peran dosen tidak dikenal.',
             'jadwal.*.id_ruang.exists' => 'Ruang yang dipilih tidak ditemukan.',
+            'konfirmasi_bentrok.integer' => 'Konfirmasi bentrok tidak valid.',
+            'konfirmasi_bentrok.in' => 'Konfirmasi bentrok tidak valid.',
         ];
     }
 
