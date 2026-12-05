@@ -1,0 +1,135 @@
+/* Gaya khusus halaman dosen. Prefix dsn- agar tidak bentrok dengan role lain. */
+
+.dsn-filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.dsn-filter--grow {
+  flex: 1 1 14rem;
+}
+
+.dsn-label {
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.dsn-select,
+.dsn-input {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  min-width: 0;
+}
+
+.dsn-select {
+  width: 100%;
+  max-width: 32rem;
+}
+
+.dsn-select--small {
+  width: auto;
+  min-width: 9rem;
+}
+
+.dsn-input--small {
+  width: 7rem;
+}
+
+.dsn-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+.dsn-table-wrap {
+  overflow-x: auto;
+}
+
+.dsn-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.dsn-table th,
+.dsn-table td {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.25);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.dsn-table th {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dsn-row--active {
+  background: rgba(128, 128, 128, 0.12);
+}
+
+.dsn-row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.dsn-button--small {
+  padding: 0.35rem 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.dsn-link {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  text-decoration: underline;
+}
+
+.dsn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.dsn-badge {
+  display: inline-block;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid rgba(128, 128, 128, 0.4);
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dsn-muted {
+  margin: 0.5rem 0;
+  font-size: 0.875rem;
+  opacity: 0.75;
+}
+
+.dsn-subtitle {
+  margin: 1.25rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.dsn-list {
+  margin: 0;
+  padding-left: 1.25rem;
+}
+
+.dsn-reject {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 16rem;
+}
