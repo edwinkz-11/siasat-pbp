@@ -9,6 +9,7 @@ import FormField from "../../components/ui/FormField";
 import PageHeader from "../../components/ui/PageHeader";
 import StatusBadge from "../../components/ui/StatusBadge";
 import useFetch from "../../hooks/useFetch";
+import { downloadCsv } from "../../utils/downloadCsv";
 
 function kelasColumns(onPilih) {
   return [
@@ -111,6 +112,45 @@ const PESERTA_COLUMNS = [
   },
 ];
 
+const JUDUL_CSV = [
+  "NIM",
+  "Nama",
+  "Status KRS",
+  "Diproses oleh",
+  "Keterangan",
+  "Hadir",
+  "Izin",
+  "Sakit",
+  "Alpa",
+  "Jumlah Pertemuan",
+  "Nilai Angka",
+  "Nilai Huruf",
+];
+
+function unduhCsv({ kelas, peserta }) {
+  const nama = `pemantauan-${kelas.kode_mk}${kelas.kode_kelas}-${kelas.periode}`;
+
+  downloadCsv(
+    // Kode dan tahun ajaran bisa memuat spasi atau garis miring.
+    `${nama.replace(/[^A-Za-z0-9-]+/g, "-")}.csv`,
+    JUDUL_CSV,
+    peserta.map((row) => [
+      row.nim,
+      row.nama,
+      row.status_krs,
+      row.diproses_oleh,
+      row.keterangan,
+      row.presensi.hadir,
+      row.presensi.izin,
+      row.presensi.sakit,
+      row.presensi.alpa,
+      kelas.jumlah_pertemuan,
+      row.nilai_angka,
+      row.nilai_huruf,
+    ]),
+  );
+}
+
 function DetailKelas({ idKelas, onKembali }) {
   const request = useCallback(() => getPemantauanKelasRequest(idKelas), [idKelas]);
   const { data: response, error } = useFetch(request);
@@ -140,6 +180,17 @@ function DetailKelas({ idKelas, onKembali }) {
                 `${detail.kelas.jumlah_pertemuan} pertemuan`,
               ].join(" | ")}
             </p>
+            {detail.peserta.length > 0 && (
+              <div>
+                <button
+                  type="button"
+                  className="app-button app-button--ghost"
+                  onClick={() => unduhCsv(detail)}
+                >
+                  Unduh CSV
+                </button>
+              </div>
+            )}
           </section>
 
           {detail.peserta.length === 0 ? (
