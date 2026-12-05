@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { koreksiNilaiRequest } from "../../api/pemantauan";
 import Alert from "../../components/ui/Alert";
 import FormCard from "../../components/ui/FormCard";
@@ -15,6 +15,14 @@ function KoreksiNilaiForm({ idKelas, peserta, onSelesai, onBatal }) {
   const [errors, setErrors] = useState({});
   const [pesan, setPesan] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const wadah = useRef(null);
+
+  // Form berada di atas tabel, jadi dibawa ke layar saat dibuka dari baris paling bawah.
+  useEffect(() => {
+    wadah.current.scrollIntoView({ block: "center" });
+    wadah.current.querySelector("input").focus({ preventScroll: true });
+  }, []);
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -44,7 +52,7 @@ function KoreksiNilaiForm({ idKelas, peserta, onSelesai, onBatal }) {
   }
 
   return (
-    <>
+    <div className="app-stack" ref={wadah}>
       {pesan && <Alert>{pesan}</Alert>}
       <FormCard
         title={`Koreksi nilai ${peserta.nama} (${peserta.nim})`}
@@ -75,7 +83,10 @@ function KoreksiNilaiForm({ idKelas, peserta, onSelesai, onBatal }) {
           onChange={handleChange}
         />
       </FormCard>
-    </>
+      <p className="app-note">
+        Selama periode kelas ini masih aktif, dosen masih bisa mengubah nilai ini.
+      </p>
+    </div>
   );
 }
 
