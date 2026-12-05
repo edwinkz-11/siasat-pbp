@@ -104,6 +104,10 @@
   font-weight: 700;
 }
 
+.app-table.kkm-table td.kkm-group-empty {
+  color: var(--color-text-muted);
+}
+
 .kkm-footnote {
   margin: -6px 0 0;
   color: var(--color-text-muted);
