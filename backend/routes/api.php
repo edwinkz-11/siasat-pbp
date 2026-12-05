@@ -36,6 +36,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\Dosen\HomeController as DosenHomeController;
 use App\Http\Controllers\Api\Dosen\KelasController as DosenKelasController;
 use App\Http\Controllers\Api\Dosen\KrsController as DosenKrsController;
+use App\Http\Controllers\Api\Dosen\MateriController as DosenMateriController;
 use App\Http\Controllers\Api\Dosen\NilaiController as DosenNilaiController;
 use App\Http\Controllers\Api\Dosen\PresensiController as DosenPresensiController;
 
@@ -319,6 +320,15 @@ Route::middleware(['auth:sanctum', 'role:ADMIN', TolakNilaiBoolean::class])
                     ->where('idKelas', '[0-9]{1,18}')->name('nilai.index');
                 Route::put('/nilai/{idKelas}', [DosenNilaiController::class, 'update'])
                     ->where('idKelas', '[0-9]{1,18}')->name('nilai.update');
+
+                Route::get('/materi/{idKelas}', [DosenMateriController::class, 'index'])
+                    ->where('idKelas', '[0-9]{1,18}')->name('materi.index');
+                Route::put('/materi/{idKelas}/pertemuan/{idPertemuan}', [DosenMateriController::class, 'updateTautan'])
+                    ->where(['idKelas' => '[0-9]{1,18}', 'idPertemuan' => '[0-9]{1,18}'])->name('materi.tautan');
+                Route::post('/materi/{idKelas}/file', [DosenMateriController::class, 'storeFile'])
+                    ->where('idKelas', '[0-9]{1,18}')->name('materi.file.store');
+                Route::delete('/materi/{idKelas}/file/{idFile}', [DosenMateriController::class, 'destroyFile'])
+                    ->where(['idKelas' => '[0-9]{1,18}', 'idFile' => '[0-9]{1,18}'])->name('materi.file.destroy');
 
                 Route::get('/krs', [DosenKrsController::class, 'index'])->name('krs.index');
                 Route::post('/krs/{idKrs}/setujui', [DosenKrsController::class, 'setujui'])
