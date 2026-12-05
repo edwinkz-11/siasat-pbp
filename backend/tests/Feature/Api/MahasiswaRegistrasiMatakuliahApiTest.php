@@ -11,7 +11,7 @@ beforeEach(function (): void {
 });
 
 test('only mahasiswa can access registrasi matakuliah endpoints', function (?string $username, string $method, string $path) {
-    $request = $username === null ? $this : $this->withToken(loginAs($username));
+    $request = $username === null ? $this : $this->actingAs(loginAs($username));
 
     $response = $request->json($method, $path, ['id_kelas' => 1]);
 
@@ -34,13 +34,13 @@ test('blocks access when re-registration is incomplete, invoice unpaid, inactive
 
     // 672025002 has not completed registrasi_ulang
     $tokenBelumReg = loginAs('672025002');
-    $this->withToken($tokenBelumReg)
+    $this->actingAs($tokenBelumReg)
         ->getJson('/api/mahasiswa/registrasi-matakuliah')
         ->assertOk()
         ->assertJsonPath('data.dibuka', false)
         ->assertJsonPath('data.pesan_blokir', 'Anda harus menyelesaikan registrasi ulang terlebih dahulu.');
 
-    $this->withToken($tokenBelumReg)
+    $this->actingAs($tokenBelumReg)
         ->postJson('/api/mahasiswa/registrasi-matakuliah', ['id_kelas' => $tc304Id])
         ->assertUnprocessable();
 
@@ -48,13 +48,13 @@ test('blocks access when re-registration is incomplete, invoice unpaid, inactive
 
     // 672025004 has BELUM_LUNAS REGISTRASI invoice
     $tokenBelumBayar = loginAs('672025004');
-    $this->withToken($tokenBelumBayar)
+    $this->actingAs($tokenBelumBayar)
         ->getJson('/api/mahasiswa/registrasi-matakuliah')
         ->assertOk()
         ->assertJsonPath('data.dibuka', false)
         ->assertJsonPath('data.pesan_blokir', 'Tagihan registrasi ulang periode ini belum lunas.');
 
-    $this->withToken($tokenBelumBayar)
+    $this->actingAs($tokenBelumBayar)
         ->postJson('/api/mahasiswa/registrasi-matakuliah', ['id_kelas' => $tc304Id])
         ->assertUnprocessable();
 
@@ -67,13 +67,13 @@ test('blocks access when re-registration is incomplete, invoice unpaid, inactive
         'krs_tutup' => now()->addDays(10),
     ]);
 
-    $this->withToken($tokenPaid)
+    $this->actingAs($tokenPaid)
         ->getJson('/api/mahasiswa/registrasi-matakuliah')
         ->assertOk()
         ->assertJsonPath('data.dibuka', false)
         ->assertJsonPath('data.pesan_blokir', 'Masa registrasi matakuliah belum dibuka.');
 
-    $this->withToken($tokenPaid)
+    $this->actingAs($tokenPaid)
         ->postJson('/api/mahasiswa/registrasi-matakuliah', ['id_kelas' => $tc304Id])
         ->assertUnprocessable();
 });
@@ -97,7 +97,7 @@ test('lists active prodi offerings and enrolls student in valid class with updat
         'kuota' => 30,
     ]);
 
-    $indexResponse = $this->withToken($token)
+    $indexResponse = $this->actingAs($token)
         ->getJson('/api/mahasiswa/registrasi-matakuliah')
         ->assertOk()
         ->assertJsonPath('data.dibuka', true)
@@ -112,7 +112,7 @@ test('lists active prodi offerings and enrolls student in valid class with updat
         ->and($tc304['sisa_kuota'])->toBe(30)
         ->and($tc304['diambil'])->toBeFalse();
 
-    $storeResponse = $this->withToken($token)
+    $storeResponse = $this->actingAs($token)
         ->postJson('/api/mahasiswa/registrasi-matakuliah', ['id_kelas' => $tc304['id_kelas']])
         ->assertCreated()
         ->assertJsonPath('message', 'Mata kuliah diajukan, menunggu persetujuan dosen wali')
@@ -142,28 +142,28 @@ test('enforces duplicate, schedule clash, quota, sks limit, and retake rules', f
     $tc305BId = (int) DB::table('kelas')->where('id_periode', $activePeriodeId)->where('kode_mk', 'TC305')->where('kode_kelas', 'B')->value('id_kelas');
 
     // Duplicate same class -> 409
-    $this->withToken($token)
+    $this->actingAs($token)
         ->postJson('/api/mahasiswa/registrasi-matakuliah', ['id_kelas' => $tc301Id])
         ->assertConflict();
 
     // Schedule clash: TC305 A (Senin 08:00-10:30) clashes with TC301 (Senin 07:00-10:00) -> 422
-    $this->withToken($token)
+    $this->actingAs($token)
         ->postJson('/api/mahasiswa/registrasi-matakuliah', ['id_kelas' => $tc305AId])
         ->assertUnprocessable();
 
     // Take TC305 B (Jumat 09:00-11:30), then cannot take TC305 A even without clash (duplicate kode_mk)
-    $this->withToken($token)
+    $this->actingAs($token)
         ->postJson('/api/mahasiswa/registrasi-matakuliah', ['id_kelas' => $tc305BId])
         ->assertCreated();
 
     DB::table('jadwal_kelas')->where('id_kelas', $tc305AId)->update(['hari' => 6]);
-    $this->withToken($token)
+    $this->actingAs($token)
         ->postJson('/api/mahasiswa/registrasi-matakuliah', ['id_kelas' => $tc305AId])
         ->assertUnprocessable();
 
     // Quota full on TC304 -> 422
     DB::table('kelas')->where('id_kelas', $tc304Id)->update(['kuota' => 0]);
-    $this->withToken($token)
+    $this->actingAs($token)
         ->postJson('/api/mahasiswa/registrasi-matakuliah', ['id_kelas' => $tc304Id])
         ->assertUnprocessable();
 
@@ -174,7 +174,7 @@ test('enforces duplicate, schedule clash, quota, sks limit, and retake rules', f
         ->where('id_periode', $activePeriodeId)
         ->update(['beban_sks_maks' => 13]);
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->postJson('/api/mahasiswa/registrasi-matakuliah', ['id_kelas' => $tc304Id])
         ->assertUnprocessable();
 
@@ -193,7 +193,7 @@ test('enforces duplicate, schedule clash, quota, sks limit, and retake rules', f
         'kuota' => 30,
     ]);
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->postJson('/api/mahasiswa/registrasi-matakuliah', ['id_kelas' => $retakeKelasId])
         ->assertCreated();
 

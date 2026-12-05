@@ -13,7 +13,7 @@ beforeEach(function (): void {
 });
 
 test('only mahasiswa can access transkrip endpoints', function (?string $username, string $path) {
-    $request = $username === null ? $this : $this->withToken(loginAs($username));
+    $request = $username === null ? $this : $this->actingAs(loginAs($username));
 
     $response = $request->getJson($path);
 
@@ -30,7 +30,7 @@ test('only mahasiswa can access transkrip endpoints', function (?string $usernam
 test('returns graded courses across periods and computes total sks, total ak, and ipk', function () {
     $token = loginAs('672025001');
 
-    $response = $this->withToken($token)
+    $response = $this->actingAs($token)
         ->getJson('/api/mahasiswa/transkrip')
         ->assertOk()
         ->assertJsonPath('data.mahasiswa.nim', '672025001')
@@ -105,7 +105,7 @@ test('keeps best grade per course code when student retakes a course', function 
     ]);
 
     // TC102 improves from B (9.00) to A (12.00), TC201 stays AB (10.50); SKS remains 15, total AK = 58.50, IPK = 3.90.
-    $this->withToken($token)
+    $this->actingAs($token)
         ->getJson('/api/mahasiswa/transkrip')
         ->assertOk()
         ->assertJsonCount(5, 'data.items')
@@ -124,7 +124,7 @@ test('returns empty state and blocks pdf when student has no grades', function (
     DB::table('nilai')->delete();
     $token = loginAs('672025001');
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->getJson('/api/mahasiswa/transkrip')
         ->assertOk()
         ->assertJsonPath('data.has_nilai', false)
@@ -133,7 +133,7 @@ test('returns empty state and blocks pdf when student has no grades', function (
         ->assertJsonPath('data.ipk', 0)
         ->assertJsonCount(0, 'data.items');
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->getJson('/api/mahasiswa/transkrip/pdf')
         ->assertUnprocessable();
 });
@@ -141,7 +141,7 @@ test('returns empty state and blocks pdf when student has no grades', function (
 test('exports transkrip nilai pdf', function () {
     $token = loginAs('672025001');
 
-    $pdfResponse = $this->withToken($token)
+    $pdfResponse = $this->actingAs($token)
         ->get('/api/mahasiswa/transkrip/pdf');
 
     $pdfResponse->assertOk()

@@ -15,16 +15,24 @@ beforeEach(function (): void {
     $this->seed(SiasatDemoSeeder::class);
 });
 
-test('authenticates active account by username or email and returns sanctum token', function (string $loginIdentifier) {
-    $response = $this->postJson('/api/auth/login', [
+test('issues xsrf-token cookie for stateful spa requests', function () {
+    spaFromFrontend()
+        ->getJson('/sanctum/csrf-cookie')
+        ->assertNoContent()
+        ->assertCookie('XSRF-TOKEN');
+});
+
+test('authenticates active account by username or email via stateful session cookie', function (string $loginIdentifier) {
+    $response = spaFromFrontend()->postJson('/api/auth/login', [
         'username' => $loginIdentifier,
         'password' => 'password123',
     ]);
 
     $response->assertOk()
+        ->assertCookie(config('session.cookie'))
+        ->assertJsonMissingPath('token')
+        ->assertJsonMissingPath('token_type')
         ->assertJsonStructure([
-            'token',
-            'token_type',
             'akun' => [
                 'id_akun',
                 'username',
@@ -35,7 +43,6 @@ test('authenticates active account by username or email and returns sanctum toke
                 'profil' => ['nim', 'nama', 'angkatan', 'status_akademik', 'kode_dosen_pa'],
             ],
         ])
-        ->assertJsonPath('token_type', 'Bearer')
         ->assertJsonPath('akun.username', '672025001')
         ->assertJsonPath('akun.role', 'MAHASISWA')
         ->assertJsonMissingPath('akun.password_hash')
@@ -70,51 +77,55 @@ test('rejects login for inactive account', function () {
     $response->assertForbidden();
 });
 
-test('returns 401 json when accessing protected endpoint without token', function () {
+test('returns 401 json when accessing protected endpoint without session', function () {
     $response = $this->get('/api/auth/me');
 
     $response->assertUnauthorized()
         ->assertJsonStructure(['message']);
 });
 
-test('revokes current sanctum token on logout', function () {
-    $login = $this->postJson('/api/auth/login', [
+test('invalidates stateful session on logout', function () {
+    config(['session.driver' => 'database']);
+    $sessionCookie = config('session.cookie');
+
+    $login = spaFromFrontend()->postJson('/api/auth/login', [
         'username' => 'dosen1',
         'password' => 'password123',
     ])->assertOk();
 
-    $token = $login->json('token');
+    $cookieValue = $login->getCookie($sessionCookie)->getValue();
+    resetSessionState();
 
-    $this->withToken($token)
+    spaFromFrontend()
+        ->withCookie($sessionCookie, $cookieValue)
         ->getJson('/api/auth/me')
         ->assertOk()
         ->assertJsonPath('akun.role', 'DOSEN')
         ->assertJsonPath('akun.profil.kode_dosen', 'D001');
 
-    $this->withToken($token)
+    $logout = spaFromFrontend()
+        ->withCookie($sessionCookie, $cookieValue)
         ->postJson('/api/auth/logout')
         ->assertOk();
 
-    app('auth')->forgetGuards();
+    resetSessionState();
 
-    $this->withToken($token)
+    $afterLogoutCookie = $logout->getCookie($sessionCookie)->getValue();
+
+    spaFromFrontend()
+        ->withCookie($sessionCookie, $afterLogoutCookie)
         ->getJson('/api/auth/me')
         ->assertUnauthorized();
 });
 
 test('enforces role boundaries across mahasiswa, dosen, and admin routes', function (string $username, string $allowedPrefix, string $forbiddenPrefix) {
-    $login = $this->postJson('/api/auth/login', [
-        'username' => $username,
-        'password' => 'password123',
-    ])->assertOk();
+    $akun = loginAs($username);
 
-    $token = $login->json('token');
-
-    $this->withToken($token)
+    $this->actingAs($akun)
         ->getJson("/api/{$allowedPrefix}/session-check")
         ->assertOk();
 
-    $this->withToken($token)
+    $this->actingAs($akun)
         ->getJson("/api/{$forbiddenPrefix}/session-check")
         ->assertForbidden();
 })->with([
@@ -124,14 +135,18 @@ test('enforces role boundaries across mahasiswa, dosen, and admin routes', funct
 ]);
 
 test('rejects password change when current password is wrong and updates when valid', function () {
-    $login = $this->postJson('/api/auth/login', [
+    config(['session.driver' => 'database']);
+    $sessionCookie = config('session.cookie');
+    $login = spaFromFrontend()->postJson('/api/auth/login', [
         'username' => '672025003',
         'password' => 'password123',
     ])->assertOk();
 
-    $token = $login->json('token');
+    $cookieValue = $login->getCookie($sessionCookie)->getValue();
+    resetSessionState();
 
-    $this->withToken($token)
+    spaFromFrontend()
+        ->withCookie($sessionCookie, $cookieValue)
         ->postJson('/api/auth/change-password', [
             'current_password' => 'salah123',
             'password' => 'baru12345',
@@ -139,7 +154,8 @@ test('rejects password change when current password is wrong and updates when va
         ])
         ->assertUnprocessable();
 
-    $this->withToken($token)
+    $changed = spaFromFrontend()
+        ->withCookie($sessionCookie, $cookieValue)
         ->postJson('/api/auth/change-password', [
             'current_password' => 'password123',
             'password' => 'baru12345',
@@ -149,6 +165,14 @@ test('rejects password change when current password is wrong and updates when va
 
     $akun = Akun::query()->where('username', '672025003')->firstOrFail();
     expect(Hash::check('baru12345', $akun->password_hash))->toBeTrue();
+
+    // Verify AuthenticateSession still accepts the refreshed password hash in the active session.
+    resetSessionState();
+    $updatedCookie = $changed->getCookie($sessionCookie)?->getValue() ?? $cookieValue;
+    spaFromFrontend()
+        ->withCookie($sessionCookie, $updatedCookie)
+        ->getJson('/api/auth/me')
+        ->assertOk();
 });
 
 test('stores hashed reset token and rejects expired token while accepting valid one-time token', function () {

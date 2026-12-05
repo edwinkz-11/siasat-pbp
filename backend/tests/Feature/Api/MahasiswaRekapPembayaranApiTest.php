@@ -11,7 +11,7 @@ beforeEach(function (): void {
 });
 
 test('only mahasiswa can access rekap pembayaran endpoints', function (?string $username, string $path) {
-    $request = $username === null ? $this : $this->withToken(loginAs($username));
+    $request = $username === null ? $this : $this->actingAs(loginAs($username));
 
     $response = $request->getJson($path);
 
@@ -77,7 +77,7 @@ test('returns payment recap summary, formatted items, and applies all filters', 
     ]);
 
     // Unfiltered recap returns both non-BATAL invoices across periods.
-    $this->withToken($token)
+    $this->actingAs($token)
         ->getJson('/api/mahasiswa/rekap-pembayaran')
         ->assertOk()
         ->assertJsonPath('data.mahasiswa.nim', '672025004')
@@ -91,7 +91,7 @@ test('returns payment recap summary, formatted items, and applies all filters', 
         ->assertJsonPath('data.items.0.tanggal_pendek', '4 Des 2026');
 
     // Filter by status=LUNAS.
-    $this->withToken($token)
+    $this->actingAs($token)
         ->getJson('/api/mahasiswa/rekap-pembayaran?status=LUNAS')
         ->assertOk()
         ->assertJsonCount(1, 'data.items')
@@ -100,21 +100,21 @@ test('returns payment recap summary, formatted items, and applies all filters', 
         ->assertJsonPath('data.summary.belum_dibayar', 0);
 
     // When bulan is provided, date range is ignored.
-    $this->withToken($token)
+    $this->actingAs($token)
         ->getJson('/api/mahasiswa/rekap-pembayaran?bulan=2026-12&dari_tanggal=2026-11-01&sampai_tanggal=2026-11-30')
         ->assertOk()
         ->assertJsonCount(1, 'data.items')
         ->assertJsonPath('data.items.0.status', 'LUNAS');
 
     // When bulan is empty, date range filters transactions.
-    $this->withToken($token)
+    $this->actingAs($token)
         ->getJson('/api/mahasiswa/rekap-pembayaran?dari_tanggal=2026-11-01&sampai_tanggal=2026-11-30')
         ->assertOk()
         ->assertJsonCount(1, 'data.items')
         ->assertJsonPath('data.items.0.status', 'BELUM_LUNAS');
 
     // Filter by id_periode.
-    $this->withToken($token)
+    $this->actingAs($token)
         ->getJson("/api/mahasiswa/rekap-pembayaran?id_periode={$activePeriodeId}")
         ->assertOk()
         ->assertJsonCount(1, 'data.items')
@@ -124,13 +124,13 @@ test('returns payment recap summary, formatted items, and applies all filters', 
 test('downloads payment recap pdf and returns 422 when no rows match', function () {
     $token = loginAs('672025004');
 
-    $pdfResponse = $this->withToken($token)
+    $pdfResponse = $this->actingAs($token)
         ->get('/api/mahasiswa/rekap-pembayaran/pdf');
 
     $pdfResponse->assertOk();
     expect((string) $pdfResponse->headers->get('content-type'))->toContain('application/pdf');
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->getJson('/api/mahasiswa/rekap-pembayaran/pdf?bulan=2020-01')
         ->assertStatus(422);
 });

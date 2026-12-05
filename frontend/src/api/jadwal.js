@@ -1,4 +1,4 @@
-import { apiRequest, downloadPdfFile, getStoredToken } from "./client";
+import { apiFetch, apiRequest, downloadPdfFile } from "./client";
 
 export function fetchJadwalRequest(idPeriode) {
   const query =
@@ -61,14 +61,15 @@ export async function downloadKelasFileRequest(
   idFile,
   fallbackFilename = "berkas-kelas",
 ) {
-  const token = getStoredToken();
-  const response = await fetch(`/api/mahasiswa/kelas/${idKelas}/files/${idFile}`, {
-    method: "GET",
-    headers: {
-      Accept: "*/*",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  const response = await apiFetch(
+    `/mahasiswa/kelas/${idKelas}/files/${idFile}`,
+    {
+      method: "GET",
+      headers: {
+        Accept: "*/*",
+      },
     },
-  });
+  );
 
   if (!response.ok) {
     const contentType = response.headers.get("content-type") || "";

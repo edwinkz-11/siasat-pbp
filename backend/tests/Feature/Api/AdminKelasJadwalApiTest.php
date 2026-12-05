@@ -32,7 +32,7 @@ beforeEach(function (): void {
 });
 
 test('only admin can reach the kelas endpoint', function (?string $username) {
-    $request = $username === null ? $this : $this->withToken(loginAs($username));
+    $request = $username === null ? $this : $this->actingAs(loginAs($username));
 
     $response = $request->getJson('/api/admin/kelas');
 
@@ -44,7 +44,7 @@ test('only admin can reach the kelas endpoint', function (?string $username) {
 ]);
 
 test('lists classes with course, period, lecturers, schedule, and enrolment count', function () {
-    $response = $this->withToken($this->adminToken)->getJson('/api/admin/kelas');
+    $response = $this->actingAs($this->adminToken)->getJson('/api/admin/kelas');
 
     $response->assertOk()->assertJsonCount(11, 'data');
 
@@ -60,17 +60,17 @@ test('lists classes with course, period, lecturers, schedule, and enrolment coun
 });
 
 test('lists the active period first and can filter by period', function () {
-    $semua = $this->withToken($this->adminToken)->getJson('/api/admin/kelas')->json('data');
+    $semua = $this->actingAs($this->adminToken)->getJson('/api/admin/kelas')->json('data');
     expect($semua[0]['periode_aktif'])->toBeTrue();
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->getJson('/api/admin/kelas?id_periode=3')
         ->assertOk()
         ->assertJsonCount(6, 'data');
 });
 
 test('creates a class with lecturers and schedule in one request', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/kelas', validKelasPayload(['kode_mk' => ' tc301 ', 'kode_kelas' => ' b ']))
         ->assertCreated()
         ->assertJsonPath('data.kode_mk', 'TC301')
@@ -86,7 +86,7 @@ test('creates a class with lecturers and schedule in one request', function () {
 });
 
 test('creates a class with several lecturers and schedule rows', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/kelas', validKelasPayload([
             'dosen' => [
                 ['kode_dosen' => 'D001', 'peran' => 'KOORDINATOR'],
@@ -106,7 +106,7 @@ test('creates a class with several lecturers and schedule rows', function () {
 test('rejects invalid class data and stores nothing', function (array $overrides, string $errorField) {
     $kelasSebelum = DB::table('kelas')->count();
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/kelas', validKelasPayload($overrides))
         ->assertUnprocessable()
         ->assertJsonValidationErrors($errorField);
@@ -138,25 +138,25 @@ test('rejects invalid class data and stores nothing', function (array $overrides
 ]);
 
 test('rejects a class code that is already used for the course and period (BR-04)', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/kelas', validKelasPayload(['kode_mk' => 'TC305', 'kode_kelas' => 'a']))
         ->assertUnprocessable()
         ->assertJsonValidationErrors('kode_kelas');
 });
 
 test('allows the same class code in another period', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/kelas', validKelasPayload(['id_periode' => 2, 'kode_mk' => 'TC201', 'kode_kelas' => 'A']))
         ->assertUnprocessable()
         ->assertJsonValidationErrors('kode_kelas');
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/kelas', validKelasPayload(['id_periode' => 1, 'kode_mk' => 'TC201', 'kode_kelas' => 'A']))
         ->assertCreated();
 });
 
 test('rejects a room that another class uses at an overlapping time in the same period (FR-20)', function () {
-    $response = $this->withToken($this->adminToken)
+    $response = $this->actingAs($this->adminToken)
         ->postJson('/api/admin/kelas', validKelasPayload([
             'jadwal' => [['id_ruang' => 2, 'hari' => 1, 'jam_mulai' => '09:00', 'jam_selesai' => '11:00']],
         ]))
@@ -168,7 +168,7 @@ test('rejects a room that another class uses at an overlapping time in the same 
 });
 
 test('allows back to back classes in the same room', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/kelas', validKelasPayload([
             'jadwal' => [['id_ruang' => 2, 'hari' => 1, 'jam_mulai' => '10:30', 'jam_selesai' => '12:00']],
         ]))
@@ -176,7 +176,7 @@ test('allows back to back classes in the same room', function () {
 });
 
 test('allows the same room and time in another period', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/kelas', validKelasPayload([
             'id_periode' => 2,
             'jadwal' => [['id_ruang' => 2, 'hari' => 1, 'jam_mulai' => '07:00', 'jam_selesai' => '09:30']],
@@ -185,7 +185,7 @@ test('allows the same room and time in another period', function () {
 });
 
 test('rejects a lecturer who already teaches at an overlapping time in the same period', function () {
-    $response = $this->withToken($this->adminToken)
+    $response = $this->actingAs($this->adminToken)
         ->postJson('/api/admin/kelas', validKelasPayload([
             'dosen' => [['kode_dosen' => 'D002', 'peran' => 'KOORDINATOR']],
             'jadwal' => [['id_ruang' => 1, 'hari' => 1, 'jam_mulai' => '09:00', 'jam_selesai' => '10:00']],
@@ -198,7 +198,7 @@ test('rejects a lecturer who already teaches at an overlapping time in the same 
 });
 
 test('a lecturer clash counts for every lecturer of the class, not only the coordinator', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/kelas', validKelasPayload([
             'dosen' => [
                 ['kode_dosen' => 'D001', 'peran' => 'KOORDINATOR'],
@@ -211,7 +211,7 @@ test('a lecturer clash counts for every lecturer of the class, not only the coor
 });
 
 test('updates quota, lecturers, and schedule but never the course, period, or class code', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->putJson('/api/admin/kelas/6', validKelasPayload([
             'kode_mk' => 'TC101',
             'id_periode' => 1,
@@ -233,7 +233,7 @@ test('updates quota, lecturers, and schedule but never the course, period, or cl
 });
 
 test('saving a class again does not clash with its own schedule', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->putJson('/api/admin/kelas/10', validKelasPayload([
             'dosen' => [['kode_dosen' => 'D002', 'peran' => 'KOORDINATOR']],
             'jadwal' => [['id_ruang' => 2, 'hari' => 1, 'jam_mulai' => '08:00', 'jam_selesai' => '10:30']],
@@ -242,7 +242,7 @@ test('saving a class again does not clash with its own schedule', function () {
 });
 
 test('rejects an update that clashes with another class', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->putJson('/api/admin/kelas/6', validKelasPayload([
             'jadwal' => [['id_ruang' => 2, 'hari' => 1, 'jam_mulai' => '08:00', 'jam_selesai' => '10:00']],
         ]))
@@ -255,7 +255,7 @@ test('rejects an update that clashes with another class', function () {
 test('rejects a quota smaller than the number of enrolled students', function () {
     $peserta = DB::table('krs')->where('id_kelas', 1)->whereIn('status', ['DIAJUKAN', 'DISETUJUI'])->count();
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->putJson('/api/admin/kelas/1', validKelasPayload([
             'kuota' => $peserta - 1,
             'dosen' => [['kode_dosen' => 'D002', 'peran' => 'KOORDINATOR']],
@@ -264,7 +264,7 @@ test('rejects a quota smaller than the number of enrolled students', function ()
         ->assertUnprocessable()
         ->assertJsonValidationErrors('kuota');
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->putJson('/api/admin/kelas/1', validKelasPayload([
             'kuota' => $peserta,
             'dosen' => [['kode_dosen' => 'D002', 'peran' => 'KOORDINATOR']],
@@ -274,22 +274,22 @@ test('rejects a quota smaller than the number of enrolled students', function ()
 });
 
 test('deletes an unused class with its lecturers and schedule but refuses one with enrolments', function () {
-    $idBaru = $this->withToken($this->adminToken)
+    $idBaru = $this->actingAs($this->adminToken)
         ->postJson('/api/admin/kelas', validKelasPayload())
         ->json('data.id_kelas');
 
-    $this->withToken($this->adminToken)->deleteJson("/api/admin/kelas/{$idBaru}")->assertOk();
+    $this->actingAs($this->adminToken)->deleteJson("/api/admin/kelas/{$idBaru}")->assertOk();
     $this->assertDatabaseMissing('kelas', ['id_kelas' => $idBaru]);
     $this->assertDatabaseMissing('dosen_kelas', ['id_kelas' => $idBaru]);
     $this->assertDatabaseMissing('jadwal_kelas', ['id_kelas' => $idBaru]);
 
-    $this->withToken($this->adminToken)->deleteJson('/api/admin/kelas/1')->assertConflict();
+    $this->actingAs($this->adminToken)->deleteJson('/api/admin/kelas/1')->assertConflict();
     $this->assertDatabaseHas('kelas', ['id_kelas' => 1]);
     $this->assertDatabaseHas('jadwal_kelas', ['id_kelas' => 1]);
 });
 
 test('returns not found for an unknown class', function (string $method) {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->json($method, '/api/admin/kelas/999', validKelasPayload())
         ->assertNotFound();
 })->with(['PUT', 'DELETE']);

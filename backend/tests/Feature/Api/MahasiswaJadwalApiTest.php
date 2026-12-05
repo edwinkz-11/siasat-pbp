@@ -13,7 +13,7 @@ beforeEach(function (): void {
 });
 
 test('only mahasiswa can access jadwal and kelas endpoints', function (?string $username, string $method, string $path) {
-    $request = $username === null ? $this : $this->withToken(loginAs($username));
+    $request = $username === null ? $this : $this->actingAs(loginAs($username));
 
     $response = $request->json($method, $path);
 
@@ -37,7 +37,7 @@ test('returns student schedule with attendance counts, rps files, and period fil
     $token = loginAs('672025001');
     $activePeriodeId = (int) DB::table('periode_akademik')->where('is_aktif', true)->value('id_periode');
 
-    $response = $this->withToken($token)
+    $response = $this->actingAs($token)
         ->getJson('/api/mahasiswa/jadwal')
         ->assertOk()
         ->assertJsonPath('data.selected_id_periode', $activePeriodeId)
@@ -51,7 +51,7 @@ test('returns student schedule with attendance counts, rps files, and period fil
     $idKelas = $response->json('data.items.0.id_kelas');
     $idFile = $response->json('data.items.0.rps_files.0.id_file');
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->get("/api/mahasiswa/kelas/{$idKelas}/files/{$idFile}")
         ->assertOk();
 });
@@ -67,7 +67,7 @@ test('lists approved class participants and blocks unenrolled classes', function
         ->where('kode_mk', 'TC304')
         ->value('id_kelas');
 
-    $this->withToken(loginAs('672025001'))
+    $this->actingAs(loginAs('672025001'))
         ->getJson("/api/mahasiswa/kelas/{$pbpId}/peserta")
         ->assertOk()
         ->assertJsonPath('data.kelas.kode_mk', 'TC301')
@@ -75,7 +75,7 @@ test('lists approved class participants and blocks unenrolled classes', function
         ->assertJsonPath('data.peserta.0.nim', '672025001')
         ->assertJsonPath('data.peserta.0.is_self', true);
 
-    $this->withToken(loginAs('672025001'))
+    $this->actingAs(loginAs('672025001'))
         ->getJson("/api/mahasiswa/kelas/{$otherKelasId}/peserta")
         ->assertForbidden();
 
@@ -84,11 +84,11 @@ test('lists approved class participants and blocks unenrolled classes', function
         ->where('id_periode', '!=', $activePeriodeId)
         ->value('id_kelas');
 
-    $this->withToken(loginAs('672025001'))
+    $this->actingAs(loginAs('672025001'))
         ->getJson("/api/mahasiswa/kelas/{$pastKelasId}/presensi")
         ->assertForbidden();
 
-    $this->withToken(loginAs('672025001'))
+    $this->actingAs(loginAs('672025001'))
         ->getJson("/api/mahasiswa/kelas/{$pastKelasId}/peserta")
         ->assertForbidden();
 });
@@ -102,7 +102,7 @@ test('supports saving comment before and after marking hadir on open meeting and
 
     $token = loginAs('672025001');
 
-    $presensiResponse = $this->withToken($token)
+    $presensiResponse = $this->actingAs($token)
         ->getJson("/api/mahasiswa/kelas/{$pbpId}/presensi")
         ->assertOk()
         ->assertJsonPath('data.kelas.hadir_count', 1)
@@ -118,7 +118,7 @@ test('supports saving comment before and after marking hadir on open meeting and
     $meeting2Id = $presensiResponse->json('data.pertemuan.1.id_pertemuan');
 
     // Save comment before marking Hadir on meeting 2
-    $this->withToken($token)
+    $this->actingAs($token)
         ->putJson("/api/mahasiswa/kelas/{$pbpId}/pertemuan/{$meeting2Id}/pesan", [
             'pesan' => 'Izin telat 5 menit',
         ])
@@ -126,12 +126,12 @@ test('supports saving comment before and after marking hadir on open meeting and
         ->assertJsonPath('data.pesan', 'Izin telat 5 menit');
 
     // Mark Hadir on open meeting 2 and ensure comment is preserved
-    $this->withToken($token)
+    $this->actingAs($token)
         ->postJson("/api/mahasiswa/kelas/{$pbpId}/pertemuan/{$meeting2Id}/hadir")
         ->assertOk()
         ->assertJsonPath('data.status', 'HADIR');
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->getJson("/api/mahasiswa/kelas/{$pbpId}/presensi")
         ->assertOk()
         ->assertJsonPath('data.kelas.hadir_count', 2)
@@ -140,23 +140,23 @@ test('supports saving comment before and after marking hadir on open meeting and
         ->assertJsonPath('data.pertemuan.1.can_hadir', false);
 
     // Reject duplicate hadir and closed meeting hadir
-    $this->withToken($token)
+    $this->actingAs($token)
         ->postJson("/api/mahasiswa/kelas/{$pbpId}/pertemuan/{$meeting2Id}/hadir")
         ->assertUnprocessable();
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->postJson("/api/mahasiswa/kelas/{$pbpId}/pertemuan/{$meeting1Id}/hadir")
         ->assertUnprocessable();
 
     // Update comment after marking Hadir and reject blank comment
-    $this->withToken($token)
+    $this->actingAs($token)
         ->putJson("/api/mahasiswa/kelas/{$pbpId}/pertemuan/{$meeting1Id}/pesan", [
             'pesan' => 'Catatan pertemuan 1',
         ])
         ->assertOk()
         ->assertJsonPath('data.pesan', 'Catatan pertemuan 1');
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->putJson("/api/mahasiswa/kelas/{$pbpId}/pertemuan/{$meeting1Id}/pesan", [
             'pesan' => '   ',
         ])
@@ -170,7 +170,7 @@ test('blocks presensi page for pending diajukan krs', function () {
         ->where('kode_mk', 'TC301')
         ->value('id_kelas');
 
-    $this->withToken(loginAs('672025003'))
+    $this->actingAs(loginAs('672025003'))
         ->getJson("/api/mahasiswa/kelas/{$pbpId}/presensi")
         ->assertForbidden();
 });
@@ -179,7 +179,7 @@ test('returns approved schedule rows for unduh jadwal and filters by kelas and s
     $activePeriodeId = (int) DB::table('periode_akademik')->where('is_aktif', true)->value('id_periode');
 
     // Pending DIAJUKAN KRS must be excluded from unduh-jadwal
-    $this->withToken(loginAs('672025003'))
+    $this->actingAs(loginAs('672025003'))
         ->getJson('/api/mahasiswa/unduh-jadwal')
         ->assertOk()
         ->assertJsonPath('data.has_any_schedule', false)
@@ -188,7 +188,7 @@ test('returns approved schedule rows for unduh jadwal and filters by kelas and s
     $this->app['auth']->forgetGuards();
 
     $token = loginAs('672025001');
-    $response = $this->withToken($token)
+    $response = $this->actingAs($token)
         ->getJson('/api/mahasiswa/unduh-jadwal')
         ->assertOk()
         ->assertJsonPath('data.selected_id_periode', $activePeriodeId)
@@ -198,12 +198,12 @@ test('returns approved schedule rows for unduh jadwal and filters by kelas and s
 
     $semesterPaket = $response->json('data.semester_paket_options.0');
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->getJson("/api/mahasiswa/unduh-jadwal?kode_kelas=A&semester_paket={$semesterPaket}")
         ->assertOk()
         ->assertJsonCount(3, 'data.items');
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->getJson('/api/mahasiswa/unduh-jadwal?kode_kelas=Z')
         ->assertOk()
         ->assertJsonPath('data.has_any_schedule', true)
@@ -211,13 +211,13 @@ test('returns approved schedule rows for unduh jadwal and filters by kelas and s
 });
 
 test('exports all approved schedules for selected period as pdf and rejects empty periods', function () {
-    $this->withToken(loginAs('672025003'))
+    $this->actingAs(loginAs('672025003'))
         ->getJson('/api/mahasiswa/unduh-jadwal/pdf')
         ->assertUnprocessable();
 
     $this->app['auth']->forgetGuards();
 
-    $pdfResponse = $this->withToken(loginAs('672025001'))
+    $pdfResponse = $this->actingAs(loginAs('672025001'))
         ->get('/api/mahasiswa/unduh-jadwal/pdf?kode_kelas=Z');
 
     $pdfResponse->assertOk()

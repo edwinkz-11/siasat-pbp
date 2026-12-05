@@ -13,7 +13,7 @@ beforeEach(function (): void {
 });
 
 test('only mahasiswa can access kartu studi endpoints', function (?string $username, string $method, string $path) {
-    $request = $username === null ? $this : $this->withToken(loginAs($username));
+    $request = $username === null ? $this : $this->actingAs(loginAs($username));
 
     $response = $request->json($method, $path);
 
@@ -43,7 +43,7 @@ test('defaults to active period and excludes batal rows', function () {
         'status' => 'BATAL',
     ]);
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->getJson('/api/mahasiswa/kartu-studi')
         ->assertOk()
         ->assertJsonPath('data.selected_id_periode', $activePeriodeId)
@@ -60,7 +60,7 @@ test('filters study card by selected period and blocks deleting past graded cour
         ->where('tipe_semester', 'GENAP')
         ->value('id_periode');
 
-    $response = $this->withToken($token)
+    $response = $this->actingAs($token)
         ->getJson("/api/mahasiswa/kartu-studi?id_periode={$genapId}")
         ->assertOk()
         ->assertJsonPath('data.selected_id_periode', $genapId)
@@ -73,7 +73,7 @@ test('filters study card by selected period and blocks deleting past graded cour
 
     $idKrs = $response->json('data.items.0.id_krs');
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->deleteJson("/api/mahasiswa/kartu-studi/{$idKrs}")
         ->assertUnprocessable();
 });
@@ -86,13 +86,13 @@ test('allows student to delete own krs entry during open krs window and prevents
         ->where('kelas.id_periode', $activePeriodeId)
         ->value('krs.id_krs');
 
-    $this->withToken(loginAs('672025001'))
+    $this->actingAs(loginAs('672025001'))
         ->deleteJson("/api/mahasiswa/kartu-studi/{$idKrsStudent3}")
         ->assertNotFound();
 
     $this->app['auth']->forgetGuards();
 
-    $this->withToken(loginAs('672025003'))
+    $this->actingAs(loginAs('672025003'))
         ->deleteJson("/api/mahasiswa/kartu-studi/{$idKrsStudent3}")
         ->assertOk();
 
@@ -106,11 +106,11 @@ test('exports approved courses as pdf and rejects periods without approved cours
         ->where('tipe_semester', 'GENAP')
         ->value('id_periode');
 
-    $this->withToken($tokenDina)
+    $this->actingAs($tokenDina)
         ->getJson('/api/mahasiswa/kartu-studi/pdf')
         ->assertUnprocessable();
 
-    $pdfResponse = $this->withToken($tokenDina)
+    $pdfResponse = $this->actingAs($tokenDina)
         ->get("/api/mahasiswa/kartu-studi/pdf?id_periode={$genapId}");
 
     $pdfResponse->assertOk()

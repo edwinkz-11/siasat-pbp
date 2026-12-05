@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Akun;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -50,12 +51,32 @@ function something()
 }
 
 /**
- * Log in with a demo account (password123) and return its Sanctum bearer token.
+ * Fetch a demo account model for actingAs() in API feature tests.
  */
-function loginAs(string $username): string
+function loginAs(string $username): Akun
 {
-    return test()->postJson('/api/auth/login', [
-        'username' => $username,
-        'password' => 'password123',
-    ])->assertOk()->json('token');
+    return Akun::query()->where('username', $username)->firstOrFail();
+}
+
+/**
+ * Send a stateful SPA request with credentials from an allowed Sanctum frontend origin.
+ */
+function spaFromFrontend(): TestCase
+{
+    return test()
+        ->withCredentials()
+        ->withHeaders([
+            'Origin' => 'http://localhost:5173',
+        ]);
+}
+
+/**
+ * Clear in-memory auth and session singletons so the next request reads from storage.
+ */
+function resetSessionState(): void
+{
+    app('auth')->forgetGuards();
+    app()->forgetInstance('auth.driver');
+    app('session')->forgetDrivers();
+    app()->forgetInstance('session.store');
 }

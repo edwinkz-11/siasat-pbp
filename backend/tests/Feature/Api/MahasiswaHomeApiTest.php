@@ -14,7 +14,7 @@ beforeEach(function (): void {
 });
 
 test('only mahasiswa can access mahasiswa home and data administrasi endpoints', function (?string $username, string $method, string $path) {
-    $request = $username === null ? $this : $this->withToken(loginAs($username));
+    $request = $username === null ? $this : $this->actingAs(loginAs($username));
 
     $response = $request->json($method, $path, []);
 
@@ -31,7 +31,7 @@ test('only mahasiswa can access mahasiswa home and data administrasi endpoints',
 test('returns student home summary without leaking encrypted sensitive values', function () {
     $token = loginAs('672025001');
 
-    $response = $this->withToken($token)->getJson('/api/mahasiswa/home');
+    $response = $this->actingAs($token)->getJson('/api/mahasiswa/home');
 
     $response->assertOk()
         ->assertJsonPath('data.nim', '672025001')
@@ -61,7 +61,7 @@ test('returns student home summary without leaking encrypted sensitive values', 
 test('creates and encrypts data administrasi for a student without an existing record', function () {
     $token = loginAs('672025002');
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->putJson('/api/mahasiswa/data-administrasi', [
             'tempat_lahir' => 'Semarang',
             'tanggal_lahir' => '2006-08-17',
@@ -94,7 +94,7 @@ test('creates and encrypts data administrasi for a student without an existing r
 test('preserves existing encrypted kk, nik, and account number when left blank on update', function () {
     $token = loginAs('672025001');
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->putJson('/api/mahasiswa/data-administrasi', [
             'tempat_lahir' => 'Surakarta',
             'tanggal_lahir' => '2006-04-12',
@@ -122,7 +122,7 @@ test('preserves existing encrypted kk, nik, and account number when left blank o
 test('rejects invalid formats, duplicate nik from another student, and boolean values', function (array $payload, string $errorField) {
     $token = loginAs('672025002');
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->putJson('/api/mahasiswa/data-administrasi', $payload)
         ->assertUnprocessable()
         ->assertJsonValidationErrors($errorField);

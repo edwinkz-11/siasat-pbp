@@ -76,7 +76,7 @@ class AkunController extends Controller
         }
 
         DB::table('akun')->where('id_akun', $idAkun)->update(['is_aktif' => false]);
-        AdminAkun::cabutToken($idAkun);
+        AdminAkun::cabutSesi($idAkun);
 
         return response()->json([
             'message' => 'Akun berhasil dinonaktifkan.',
@@ -97,8 +97,11 @@ class AkunController extends Controller
             'password_hash' => Hash::make(AdminAkun::PASSWORD_AWAL),
         ]);
 
-        if ((int) $request->user()->id_akun !== $idAkun) {
-            AdminAkun::cabutToken($idAkun);
+        if ((int) $request->user()->id_akun === $idAkun) {
+            // Refresh the in-memory model so Sanctum's AuthenticateSession stores the new hash.
+            $request->user()->refresh();
+        } else {
+            AdminAkun::cabutSesi($idAkun);
         }
 
         return response()->json([

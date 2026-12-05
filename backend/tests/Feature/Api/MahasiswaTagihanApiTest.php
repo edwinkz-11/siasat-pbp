@@ -11,7 +11,7 @@ beforeEach(function (): void {
 });
 
 test('only mahasiswa can access mahasiswa tagihan endpoints', function (?string $username, string $method, string $path) {
-    $request = $username === null ? $this : $this->withToken(loginAs($username));
+    $request = $username === null ? $this : $this->actingAs(loginAs($username));
 
     $response = $request->json($method, $path, ['bank' => 'BRI']);
 
@@ -49,7 +49,7 @@ test('returns active period non-batal invoices for authenticated student', funct
         'status' => 'BATAL',
     ]);
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->getJson('/api/mahasiswa/tagihan')
         ->assertOk()
         ->assertJsonPath('data.mahasiswa.nim', '672025004')
@@ -65,7 +65,7 @@ test('allows student to generate va per bank, switch bank, and simulate payment'
     $token = loginAs('672025004');
     $idTagihan = (int) DB::table('tagihan')->where('no_tagihan', 'INV-DEMO-R4')->value('id_tagihan');
 
-    $briResponse = $this->withToken($token)
+    $briResponse = $this->actingAs($token)
         ->postJson("/api/mahasiswa/tagihan/{$idTagihan}/va", ['bank' => 'BRI'])
         ->assertCreated()
         ->assertJsonPath('data.va_aktif.bank', 'BRI');
@@ -73,7 +73,7 @@ test('allows student to generate va per bank, switch bank, and simulate payment'
     $firstVaNumber = $briResponse->json('data.va_aktif.nomor_va');
     $briResponse->assertJsonPath('message', "Nomor VA {$firstVaNumber} siap dibayar");
 
-    $bcaResponse = $this->withToken($token)
+    $bcaResponse = $this->actingAs($token)
         ->postJson("/api/mahasiswa/tagihan/{$idTagihan}/va", ['bank' => 'BCA'])
         ->assertCreated()
         ->assertJsonPath('data.va_aktif.bank', 'BCA');
@@ -81,7 +81,7 @@ test('allows student to generate va per bank, switch bank, and simulate payment'
     expect($bcaResponse->json('data.va_aktif.nomor_va'))->not->toBe($firstVaNumber);
     expect(DB::table('virtual_account')->where('nomor_va', $firstVaNumber)->value('status'))->toBe('BATAL');
 
-    $this->withToken($token)
+    $this->actingAs($token)
         ->postJson("/api/mahasiswa/tagihan/{$idTagihan}/simulasi-bayar")
         ->assertOk()
         ->assertJsonPath('message', 'Simulasi pembayaran berhasil')
@@ -97,11 +97,11 @@ test('allows student to generate va per bank, switch bank, and simulate payment'
 test('prevents accessing or paying another student invoice', function () {
     $idTagihanDina = (int) DB::table('tagihan')->where('no_tagihan', 'INV-DEMO-R4')->value('id_tagihan');
 
-    $this->withToken(loginAs('672025001'))
+    $this->actingAs(loginAs('672025001'))
         ->postJson("/api/mahasiswa/tagihan/{$idTagihanDina}/va", ['bank' => 'BRI'])
         ->assertNotFound();
 
-    $this->withToken(loginAs('672025001'))
+    $this->actingAs(loginAs('672025001'))
         ->postJson("/api/mahasiswa/tagihan/{$idTagihanDina}/simulasi-bayar")
         ->assertNotFound();
 });

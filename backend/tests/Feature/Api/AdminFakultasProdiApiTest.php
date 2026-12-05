@@ -44,7 +44,7 @@ beforeEach(function (): void {
 });
 
 test('only admin can reach the fakultas and prodi endpoints', function (string $endpoint, ?string $username) {
-    $request = $username === null ? $this : $this->withToken(loginAs($username));
+    $request = $username === null ? $this : $this->actingAs(loginAs($username));
 
     $response = $request->getJson($endpoint);
 
@@ -59,7 +59,7 @@ test('only admin can reach the fakultas and prodi endpoints', function (string $
 ]);
 
 test('lists faculties ordered by code with their number of study programs', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->getJson('/api/admin/fakultas')
         ->assertOk()
         ->assertJsonCount(2, 'data')
@@ -70,7 +70,7 @@ test('lists faculties ordered by code with their number of study programs', func
 });
 
 test('creates a faculty and stores its code in uppercase', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/fakultas', validFakultasPayload(['kode_fakultas' => ' feb ']))
         ->assertCreated()
         ->assertJsonPath('data.kode_fakultas', 'FEB')
@@ -80,7 +80,7 @@ test('creates a faculty and stores its code in uppercase', function () {
 });
 
 test('rejects invalid faculty data', function (array $overrides, string $errorField) {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/fakultas', validFakultasPayload($overrides))
         ->assertUnprocessable()
         ->assertJsonValidationErrors($errorField);
@@ -94,7 +94,7 @@ test('rejects invalid faculty data', function (array $overrides, string $errorFi
 ]);
 
 test('updates a faculty and lets it keep its own code', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->putJson('/api/admin/fakultas/1', validFakultasPayload([
             'kode_fakultas' => 'FTI',
             'nama_fakultas' => 'Fakultas Teknologi Informasi Satya Wacana',
@@ -102,26 +102,26 @@ test('updates a faculty and lets it keep its own code', function () {
         ->assertOk()
         ->assertJsonPath('data.nama_fakultas', 'Fakultas Teknologi Informasi Satya Wacana');
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->putJson('/api/admin/fakultas/1', validFakultasPayload(['kode_fakultas' => 'FISKOM']))
         ->assertUnprocessable()
         ->assertJsonValidationErrors('kode_fakultas');
 });
 
 test('deletes a faculty without study programs but refuses one that has them', function () {
-    $idBaru = $this->withToken($this->adminToken)
+    $idBaru = $this->actingAs($this->adminToken)
         ->postJson('/api/admin/fakultas', validFakultasPayload())
         ->json('data.id_fakultas');
 
-    $this->withToken($this->adminToken)->deleteJson("/api/admin/fakultas/{$idBaru}")->assertOk();
+    $this->actingAs($this->adminToken)->deleteJson("/api/admin/fakultas/{$idBaru}")->assertOk();
     $this->assertDatabaseMissing('fakultas', ['id_fakultas' => $idBaru]);
 
-    $this->withToken($this->adminToken)->deleteJson('/api/admin/fakultas/1')->assertConflict();
+    $this->actingAs($this->adminToken)->deleteJson('/api/admin/fakultas/1')->assertConflict();
     $this->assertDatabaseHas('fakultas', ['id_fakultas' => 1]);
 });
 
 test('lists study programs with faculty, money as strings, and usage counts', function () {
-    $response = $this->withToken($this->adminToken)->getJson('/api/admin/prodi');
+    $response = $this->actingAs($this->adminToken)->getJson('/api/admin/prodi');
 
     $response->assertOk()
         ->assertJsonCount(2, 'data')
@@ -138,7 +138,7 @@ test('lists study programs with faculty, money as strings, and usage counts', fu
 });
 
 test('creates a study program with its fees', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/prodi', validProdiPayload())
         ->assertCreated()
         ->assertJsonPath('data.kode_prodi', '682')
@@ -149,7 +149,7 @@ test('creates a study program with its fees', function () {
 });
 
 test('rejects invalid study program data', function (array $overrides, string $errorField) {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/prodi', validProdiPayload($overrides))
         ->assertUnprocessable()
         ->assertJsonValidationErrors($errorField);
@@ -170,7 +170,7 @@ test('rejects invalid study program data', function (array $overrides, string $e
 test('updates a study program and may move it to another faculty', function () {
     $idProdi = DB::table('prodi')->where('kode_prodi', '672')->value('id_prodi');
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->putJson("/api/admin/prodi/{$idProdi}", validProdiPayload([
             'id_fakultas' => 2,
             'kode_prodi' => '672',
@@ -182,20 +182,20 @@ test('updates a study program and may move it to another faculty', function () {
 });
 
 test('deletes an unused study program but refuses one used by courses or students', function () {
-    $idBaru = $this->withToken($this->adminToken)
+    $idBaru = $this->actingAs($this->adminToken)
         ->postJson('/api/admin/prodi', validProdiPayload())
         ->json('data.id_prodi');
 
-    $this->withToken($this->adminToken)->deleteJson("/api/admin/prodi/{$idBaru}")->assertOk();
+    $this->actingAs($this->adminToken)->deleteJson("/api/admin/prodi/{$idBaru}")->assertOk();
     $this->assertDatabaseMissing('prodi', ['id_prodi' => $idBaru]);
 
     $idDipakai = DB::table('prodi')->where('kode_prodi', '672')->value('id_prodi');
-    $this->withToken($this->adminToken)->deleteJson("/api/admin/prodi/{$idDipakai}")->assertConflict();
+    $this->actingAs($this->adminToken)->deleteJson("/api/admin/prodi/{$idDipakai}")->assertConflict();
     $this->assertDatabaseHas('prodi', ['id_prodi' => $idDipakai]);
 });
 
 test('returns not found for an unknown faculty or study program', function (string $method, string $path) {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->json($method, $path, str_contains($path, '/prodi/') ? validProdiPayload() : validFakultasPayload())
         ->assertNotFound();
 })->with([

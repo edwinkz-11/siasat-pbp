@@ -57,7 +57,7 @@ beforeEach(function (): void {
 });
 
 test('only admin can reach the matakuliah, ruang, and skala nilai endpoints', function (string $endpoint, ?string $username) {
-    $request = $username === null ? $this : $this->withToken(loginAs($username));
+    $request = $username === null ? $this : $this->actingAs(loginAs($username));
 
     $response = $request->getJson($endpoint);
 
@@ -75,7 +75,7 @@ test('only admin can reach the matakuliah, ruang, and skala nilai endpoints', fu
 // ---------------------------------------------------------------- Mata kuliah
 
 test('lists courses with their study program and number of classes', function () {
-    $response = $this->withToken($this->adminToken)->getJson('/api/admin/matakuliah');
+    $response = $this->actingAs($this->adminToken)->getJson('/api/admin/matakuliah');
 
     $response->assertOk()
         ->assertJsonCount(10, 'data')
@@ -89,7 +89,7 @@ test('lists courses with their study program and number of classes', function ()
 });
 
 test('creates a course, uppercases its code, and sets credits to theory plus practice', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/matakuliah', validMatakuliahPayload(['kode_mk' => ' tc901 ']))
         ->assertCreated()
         ->assertJsonPath('data.kode_mk', 'TC901')
@@ -100,21 +100,21 @@ test('creates a course, uppercases its code, and sets credits to theory plus pra
 });
 
 test('accepts a course without a package semester', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/matakuliah', validMatakuliahPayload(['semester_paket' => null]))
         ->assertCreated()
         ->assertJsonPath('data.semester_paket', null);
 });
 
 test('ignores a client supplied total of credits', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/matakuliah', validMatakuliahPayload(['sks' => 99]))
         ->assertCreated()
         ->assertJsonPath('data.sks', 3);
 });
 
 test('rejects invalid course data', function (array $overrides, string $errorField) {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/matakuliah', validMatakuliahPayload($overrides))
         ->assertUnprocessable()
         ->assertJsonValidationErrors($errorField);
@@ -134,7 +134,7 @@ test('rejects invalid course data', function (array $overrides, string $errorFie
 ]);
 
 test('updates a course but never changes its code', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->putJson('/api/admin/matakuliah/tc101', validMatakuliahPayload([
             'kode_mk' => 'HACK',
             'nama_mk' => 'Algoritma Lanjut',
@@ -150,18 +150,18 @@ test('updates a course but never changes its code', function () {
 });
 
 test('deletes an unused course but refuses one used by a class', function () {
-    $this->withToken($this->adminToken)->postJson('/api/admin/matakuliah', validMatakuliahPayload())->assertCreated();
+    $this->actingAs($this->adminToken)->postJson('/api/admin/matakuliah', validMatakuliahPayload())->assertCreated();
 
-    $this->withToken($this->adminToken)->deleteJson('/api/admin/matakuliah/TC901')->assertOk();
+    $this->actingAs($this->adminToken)->deleteJson('/api/admin/matakuliah/TC901')->assertOk();
     $this->assertDatabaseMissing('matakuliah', ['kode_mk' => 'TC901']);
 
     $kodeDipakai = DB::table('kelas')->value('kode_mk');
-    $this->withToken($this->adminToken)->deleteJson("/api/admin/matakuliah/{$kodeDipakai}")->assertConflict();
+    $this->actingAs($this->adminToken)->deleteJson("/api/admin/matakuliah/{$kodeDipakai}")->assertConflict();
     $this->assertDatabaseHas('matakuliah', ['kode_mk' => $kodeDipakai]);
 });
 
 test('returns not found for an unknown course', function (string $method) {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->json($method, '/api/admin/matakuliah/ZZ999', validMatakuliahPayload())
         ->assertNotFound();
 })->with(['PUT', 'DELETE']);
@@ -169,7 +169,7 @@ test('returns not found for an unknown course', function (string $method) {
 // ---------------------------------------------------------------------- Ruang
 
 test('lists rooms ordered by code with their number of schedules', function () {
-    $response = $this->withToken($this->adminToken)->getJson('/api/admin/ruang');
+    $response = $this->actingAs($this->adminToken)->getJson('/api/admin/ruang');
 
     $response->assertOk()
         ->assertJsonCount(3, 'data')
@@ -181,7 +181,7 @@ test('lists rooms ordered by code with their number of schedules', function () {
 });
 
 test('creates a room and stores its code in uppercase', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/ruang', validRuangPayload(['kode_ruang' => ' fti-501 ']))
         ->assertCreated()
         ->assertJsonPath('data.kode_ruang', 'FTI-501')
@@ -191,7 +191,7 @@ test('creates a room and stores its code in uppercase', function () {
 });
 
 test('rejects invalid room data', function (array $overrides, string $errorField) {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/ruang', validRuangPayload($overrides))
         ->assertUnprocessable()
         ->assertJsonValidationErrors($errorField);
@@ -208,32 +208,32 @@ test('rejects invalid room data', function (array $overrides, string $errorField
 ]);
 
 test('updates a room and lets it keep its own code', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->putJson('/api/admin/ruang/1', validRuangPayload(['kode_ruang' => 'FTI-401', 'kapasitas' => 50]))
         ->assertOk()
         ->assertJsonPath('data.kapasitas', 50);
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->putJson('/api/admin/ruang/1', validRuangPayload(['kode_ruang' => 'LAB-RPL']))
         ->assertUnprocessable()
         ->assertJsonValidationErrors('kode_ruang');
 });
 
 test('deletes an unused room but refuses one used by a schedule', function () {
-    $idBaru = $this->withToken($this->adminToken)
+    $idBaru = $this->actingAs($this->adminToken)
         ->postJson('/api/admin/ruang', validRuangPayload())
         ->json('data.id_ruang');
 
-    $this->withToken($this->adminToken)->deleteJson("/api/admin/ruang/{$idBaru}")->assertOk();
+    $this->actingAs($this->adminToken)->deleteJson("/api/admin/ruang/{$idBaru}")->assertOk();
     $this->assertDatabaseMissing('ruang', ['id_ruang' => $idBaru]);
 
     $idDipakai = DB::table('jadwal_kelas')->value('id_ruang');
-    $this->withToken($this->adminToken)->deleteJson("/api/admin/ruang/{$idDipakai}")->assertConflict();
+    $this->actingAs($this->adminToken)->deleteJson("/api/admin/ruang/{$idDipakai}")->assertConflict();
     $this->assertDatabaseHas('ruang', ['id_ruang' => $idDipakai]);
 });
 
 test('returns not found for an unknown room', function (string $method) {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->json($method, '/api/admin/ruang/999', validRuangPayload())
         ->assertNotFound();
 })->with(['PUT', 'DELETE']);
@@ -241,7 +241,7 @@ test('returns not found for an unknown room', function (string $method) {
 // ----------------------------------------------------------------- Skala nilai
 
 test('lists the grade scale from the highest weight with decimals as strings', function () {
-    $response = $this->withToken($this->adminToken)->getJson('/api/admin/skala-nilai');
+    $response = $this->actingAs($this->adminToken)->getJson('/api/admin/skala-nilai');
 
     $response->assertOk()
         ->assertJsonCount(7, 'data')
@@ -255,7 +255,7 @@ test('lists the grade scale from the highest weight with decimals as strings', f
 test('creates a letter grade in a free range and uppercases the letter', function () {
     DB::table('skala_nilai')->where('nilai_huruf', 'E')->update(['nilai_min' => 10]);
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/skala-nilai', validSkalaPayload(['nilai_huruf' => 'f', 'nilai_min' => '0', 'nilai_max' => '9.99']))
         ->assertCreated()
         ->assertJsonPath('data.nilai_huruf', 'F')
@@ -263,7 +263,7 @@ test('creates a letter grade in a free range and uppercases the letter', functio
 });
 
 test('rejects invalid grade scale data', function (array $overrides, string $errorField) {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->postJson('/api/admin/skala-nilai', validSkalaPayload($overrides))
         ->assertUnprocessable()
         ->assertJsonValidationErrors($errorField);
@@ -283,7 +283,7 @@ test('rejects invalid grade scale data', function (array $overrides, string $err
 ]);
 
 test('updates a grade, lets it keep its own range, and never changes its letter', function () {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->putJson('/api/admin/skala-nilai/b', validSkalaPayload([
             'nilai_huruf' => 'Z',
             'bobot' => '3.10',
@@ -294,23 +294,23 @@ test('updates a grade, lets it keep its own range, and never changes its letter'
         ->assertJsonPath('data.nilai_huruf', 'B')
         ->assertJsonPath('data.bobot', '3.10');
 
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->putJson('/api/admin/skala-nilai/B', validSkalaPayload(['bobot' => '3', 'nilai_min' => '60', 'nilai_max' => '79.99']))
         ->assertUnprocessable()
         ->assertJsonValidationErrors('nilai_min');
 });
 
 test('deletes an unused grade but refuses one that student grades use', function () {
-    $this->withToken($this->adminToken)->deleteJson('/api/admin/skala-nilai/E')->assertOk();
+    $this->actingAs($this->adminToken)->deleteJson('/api/admin/skala-nilai/E')->assertOk();
     $this->assertDatabaseMissing('skala_nilai', ['nilai_huruf' => 'E']);
 
     $dipakai = DB::table('nilai')->value('nilai_huruf');
-    $this->withToken($this->adminToken)->deleteJson("/api/admin/skala-nilai/{$dipakai}")->assertConflict();
+    $this->actingAs($this->adminToken)->deleteJson("/api/admin/skala-nilai/{$dipakai}")->assertConflict();
     $this->assertDatabaseHas('skala_nilai', ['nilai_huruf' => $dipakai]);
 });
 
 test('returns not found for an unknown grade', function (string $method) {
-    $this->withToken($this->adminToken)
+    $this->actingAs($this->adminToken)
         ->json($method, '/api/admin/skala-nilai/ZZ', validSkalaPayload())
         ->assertNotFound();
 })->with(['PUT', 'DELETE']);
