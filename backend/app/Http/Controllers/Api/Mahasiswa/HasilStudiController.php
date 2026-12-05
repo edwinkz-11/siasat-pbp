@@ -129,7 +129,7 @@ class HasilStudiController extends Controller
         $requestedId = $request->query('id_periode');
 
         if ($requestedId !== null) {
-            if (! ctype_digit((string) $requestedId)) {
+            if (! is_string($requestedId) || ! ctype_digit($requestedId)) {
                 return null;
             }
 

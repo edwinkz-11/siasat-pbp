@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Mahasiswa;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Mahasiswa\PengajuanKkmRequest;
 use App\Support\MahasiswaProfil;
+use App\Support\PengajuanKkmKembar;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -99,22 +100,38 @@ class KeaktifanController extends Controller
             return $this->profileNotFound();
         }
 
-        $file = $request->file('file_bukti');
-        $storedPath = Storage::disk('local')->putFile("kkm-bukti/{$mahasiswa->nim}", $file);
+        // Pemeriksaan dan penyimpanan dalam satu transaksi, supaya kiriman serentak tidak lolos berdua.
+        $id = DB::transaction(function () use ($request, $mahasiswa): ?int {
+            if (PengajuanKkmKembar::ada($mahasiswa->nim, $request->validated(), ['DIAJUKAN', 'DISETUJUI'])) {
+                return null;
+            }
 
-        $id = DB::table('pengajuan_kkm')->insertGetId([
-            'nim' => $mahasiswa->nim,
-            'jenis_kegiatan' => $request->validated('jenis_kegiatan'),
-            'kegiatan' => $request->validated('kegiatan'),
-            'posisi' => $request->validated('posisi'),
-            'nama_kegiatan' => $request->validated('nama_kegiatan'),
-            'waktu_kegiatan' => $request->validated('waktu_kegiatan'),
-            'kategori' => $request->validated('kategori'),
-            'file_bukti' => $storedPath,
-            'nama_file_bukti' => $file->getClientOriginalName(),
-            'status' => 'DIAJUKAN',
-            'created_at' => now(),
-        ]);
+            $file = $request->file('file_bukti');
+            $storedPath = Storage::disk('local')->putFile("kkm-bukti/{$mahasiswa->nim}", $file);
+
+            return DB::table('pengajuan_kkm')->insertGetId([
+                'nim' => $mahasiswa->nim,
+                'jenis_kegiatan' => $request->validated('jenis_kegiatan'),
+                'kegiatan' => $request->validated('kegiatan'),
+                'posisi' => $request->validated('posisi'),
+                'nama_kegiatan' => $request->validated('nama_kegiatan'),
+                'waktu_kegiatan' => $request->validated('waktu_kegiatan'),
+                'kategori' => $request->validated('kategori'),
+                'file_bukti' => $storedPath,
+                'nama_file_bukti' => $file->getClientOriginalName(),
+                'status' => 'DIAJUKAN',
+                'created_at' => now(),
+            ]);
+        });
+
+        if ($id === null) {
+            $pesan = 'Kegiatan ini sudah pernah Anda ajukan dan masih menunggu atau sudah disetujui.';
+
+            return response()->json([
+                'message' => $pesan,
+                'errors' => ['nama_kegiatan' => [$pesan]],
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
 
         $created = DB::table('pengajuan_kkm')->where('id_pengajuan', $id)->first();
 

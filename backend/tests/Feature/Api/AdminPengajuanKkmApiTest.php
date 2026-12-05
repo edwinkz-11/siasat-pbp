@@ -146,7 +146,7 @@ test('only admins may review submissions', function (): void {
 
 test('approving twice for the same type reuses one category', function (): void {
     setujui(buatPengajuan())->assertOk();
-    setujui(buatPengajuan())->assertOk();
+    setujui(buatPengajuan(['nama_kegiatan' => 'Artikel jurnal kedua']))->assertOk();
 
     expect(DB::table('kategori_keaktifan')->where('nama_kategori', 'KETERAMPILAN PROFESIONAL')->count())->toBe(1);
 });

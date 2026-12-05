@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Admin;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\SetujuiPengajuanKkmRequest;
 use App\Support\Pencarian;
+use App\Support\PengajuanKkmKembar;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -66,10 +67,15 @@ class PengajuanKkmController extends Controller
         $data = $request->validated();
         $idAkun = (int) $request->user()->id_akun;
 
-        $berhasil = DB::transaction(function () use ($pengajuan, $data, $idAkun): bool {
+        $hasil = DB::transaction(function () use ($pengajuan, $data, $idAkun): string {
+            // Kembaran yang lahir sebelum pemeriksaan di pengajuan ada tidak boleh menambah poin dua kali.
+            if ($pengajuan->status === 'DIAJUKAN' && PengajuanKkmKembar::ada($pengajuan->nim, (array) $pengajuan, ['DISETUJUI'], (int) $pengajuan->id_pengajuan)) {
+                return 'kembar';
+            }
+
             // Klaim lebih dulu: baris hanya berubah bila statusnya masih DIAJUKAN.
             if (! $this->klaim((int) $pengajuan->id_pengajuan, 'DISETUJUI', $idAkun)) {
-                return false;
+                return 'diproses';
             }
 
             $idKeaktifan = DB::table('keaktifan_mahasiswa')->insertGetId([
@@ -85,10 +91,16 @@ class PengajuanKkmController extends Controller
 
             DB::table('pengajuan_kkm')->where('id_pengajuan', $pengajuan->id_pengajuan)->update(['id_keaktifan' => $idKeaktifan]);
 
-            return true;
+            return 'ok';
         });
 
-        if (! $berhasil) {
+        if ($hasil === 'kembar') {
+            return response()->json([
+                'message' => 'Pengajuan yang sama sudah disetujui. Tolak pengajuan ini.',
+            ], Response::HTTP_CONFLICT);
+        }
+
+        if ($hasil === 'diproses') {
             return $this->sudahDiproses();
         }
 
