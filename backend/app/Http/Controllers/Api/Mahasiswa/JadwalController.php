@@ -182,7 +182,7 @@ class JadwalController extends Controller
             ], Response::HTTP_NOT_FOUND);
         }
 
-        $enrollment = $this->findActiveEnrollment($mahasiswa->nim, $idKelas, ['DISETUJUI', 'DIAJUKAN']);
+        $enrollment = $this->findActiveEnrollment($mahasiswa->nim, $idKelas, ['DISETUJUI']);
 
         if ($enrollment === null) {
             return response()->json([
@@ -440,9 +440,11 @@ class JadwalController extends Controller
         }
 
         $validated = $request->validate([
-            'pesan' => ['required', 'string', 'max:1000'],
+            // Baris baru dan tab sah; karakter kendali lain ditolak.
+            'pesan' => ['required', 'string', 'max:1000', 'not_regex:/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/'],
         ], [
             'pesan.required' => 'Pesan tidak boleh kosong.',
+            'pesan.not_regex' => 'Pesan mengandung karakter yang tidak didukung.',
             'pesan.max' => 'Pesan maksimal 1000 karakter.',
         ]);
 
@@ -513,7 +515,7 @@ class JadwalController extends Controller
             return $this->profileNotFound();
         }
 
-        $enrollment = $this->findActiveEnrollment($mahasiswa->nim, $idKelas, ['DISETUJUI', 'DIAJUKAN']);
+        $enrollment = $this->findActiveEnrollment($mahasiswa->nim, $idKelas, ['DISETUJUI']);
 
         if ($enrollment === null) {
             return response()->json([
@@ -654,7 +656,7 @@ class JadwalController extends Controller
         $requestedId = $request->query('id_periode');
 
         if ($requestedId !== null) {
-            if (! ctype_digit((string) $requestedId)) {
+            if (! is_string($requestedId) || ! ctype_digit($requestedId)) {
                 return null;
             }
 

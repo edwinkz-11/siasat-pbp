@@ -38,6 +38,9 @@ class DataAdministrasiRequest extends FormRequest
         'Lainnya',
     ];
 
+    /** Minimal satu huruf, tanpa karakter kendali atau karakter tak terlihat. */
+    private const TEKS_BERHURUF = '/^(?=.*\p{L})[^\p{C}]+$/u';
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -90,15 +93,15 @@ class DataAdministrasiRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'tempat_lahir' => ['nullable', 'string', 'max:50'],
-            'tanggal_lahir' => ['nullable', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'tempat_lahir' => ['nullable', 'string', 'max:50', 'regex:'.self::TEKS_BERHURUF],
+            'tanggal_lahir' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:1900-01-01', 'before_or_equal:today'],
             'no_kk' => ['nullable', 'string', 'regex:/^\d{16}$/'],
             'nik' => ['nullable', 'string', 'regex:/^\d{16}$/'],
-            'no_hp' => ['nullable', 'string', 'max:20', 'regex:/^[0-9+][0-9\-\s]{7,19}$/'],
+            'no_hp' => ['nullable', 'string', 'max:20', 'regex:/^(?=(?:\D*\d){8,15}\D*$)\+?\d[\d\-\s]{6,18}$/'],
             'email_kontak' => ['nullable', 'string', 'email:rfc', 'max:100'],
             'no_rekening' => ['nullable', 'string', 'regex:/^\d{5,30}$/'],
             'nama_bank' => ['nullable', 'string', 'max:50', Rule::in(self::BANK_OPTIONS)],
-            'atas_nama_rekening' => ['nullable', 'string', 'max:100'],
+            'atas_nama_rekening' => ['nullable', 'string', 'max:100', 'regex:'.self::TEKS_BERHURUF],
             'hubungan_pemilik_rekening' => ['nullable', 'string', 'max:50', Rule::in(self::HUBUNGAN_OPTIONS)],
         ];
     }
@@ -152,6 +155,9 @@ class DataAdministrasiRequest extends FormRequest
             'max' => ':attribute maksimal :max karakter.',
             'email' => ':attribute harus berupa alamat email yang valid.',
             'tanggal_lahir.date_format' => 'Tanggal lahir tidak valid.',
+            'tempat_lahir.regex' => 'Tempat lahir harus memuat huruf dan tanpa karakter tersembunyi.',
+            'atas_nama_rekening.regex' => 'Atas nama rekening harus memuat huruf dan tanpa karakter tersembunyi.',
+            'tanggal_lahir.after_or_equal' => 'Tanggal lahir paling lama 1 Januari 1900.',
             'tanggal_lahir.before_or_equal' => 'Tanggal lahir tidak boleh melebihi hari ini.',
             'no_kk.regex' => 'Nomor Kartu Keluarga harus terdiri dari 16 digit angka.',
             'nik.regex' => 'NIK harus terdiri dari 16 digit angka.',

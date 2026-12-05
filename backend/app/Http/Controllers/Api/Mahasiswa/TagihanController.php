@@ -147,6 +147,12 @@ class TagihanController extends Controller
      */
     public function simulasiBayar(Request $request, int $idTagihan): JsonResponse
     {
+        if (! config('services.simulasi_bayar.aktif')) {
+            return response()->json([
+                'message' => 'Simulasi pembayaran tidak tersedia di server ini.',
+            ], Response::HTTP_FORBIDDEN);
+        }
+
         $mahasiswa = MahasiswaProfil::findByAkun((int) $request->user()->id_akun);
 
         if ($mahasiswa === null) {
@@ -294,4 +300,3 @@ class TagihanController extends Controller
             ->update(['status' => 'KEDALUWARSA']);
     }
 }
-

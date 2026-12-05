@@ -35,4 +35,9 @@ return [
         ],
     ],
 
+    // Pembayaran tiruan untuk demo. Bawaannya mati di production.
+    'simulasi_bayar' => [
+        'aktif' => (bool) env('SIMULASI_BAYAR', env('APP_ENV', 'production') !== 'production'),
+    ],
+
 ];

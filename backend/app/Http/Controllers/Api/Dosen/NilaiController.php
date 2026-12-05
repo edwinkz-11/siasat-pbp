@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Dosen;
 
 use App\Http\Controllers\Controller;
 use App\Support\DosenProfil;
+use App\Support\PeriodeKelas;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -42,10 +43,18 @@ class NilaiController extends Controller
             return response()->json(['message' => 'Kelas tidak ditemukan.'], Response::HTTP_NOT_FOUND);
         }
 
+        if (PeriodeKelas::aktif($idKelas) === null) {
+            return response()->json([
+                'message' => 'Nilai kelas di luar periode aktif tidak dapat diubah.',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
         $validated = $request->validate([
             'nilai' => ['required', 'array', 'min:1'],
-            'nilai.*.id_krs' => ['required', 'integer'],
+            'nilai.*.id_krs' => ['required', 'integer', 'distinct'],
             'nilai.*.nilai_angka' => ['required', 'numeric', 'min:0', 'max:100'],
+        ], [
+            'nilai.*.id_krs.distinct' => 'Satu mahasiswa hanya boleh muncul sekali dalam satu penyimpanan nilai.',
         ]);
 
         $dosen = DosenProfil::findByAkun((int) $request->user()->id_akun);

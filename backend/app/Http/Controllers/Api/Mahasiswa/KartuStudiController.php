@@ -119,7 +119,22 @@ class KartuStudiController extends Controller
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        DB::table('krs')->where('id_krs', $idKrs)->delete();
+        // Cek dan hapus dalam satu transaksi, supaya presensi tidak bisa masuk di sela keduanya.
+        $terhapus = DB::transaction(function () use ($idKrs): bool {
+            if (DB::table('presensi')->where('id_krs', $idKrs)->exists()) {
+                return false;
+            }
+
+            DB::table('krs')->where('id_krs', $idKrs)->delete();
+
+            return true;
+        });
+
+        if (! $terhapus) {
+            return response()->json([
+                'message' => 'Matakuliah yang sudah memiliki presensi tidak dapat dihapus.',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
 
         return response()->json([
             'message' => 'Matakuliah berhasil dihapus dari kartu studi.',
@@ -198,7 +213,7 @@ class KartuStudiController extends Controller
         $requestedId = $request->query('id_periode');
 
         if ($requestedId !== null) {
-            if (! ctype_digit((string) $requestedId)) {
+            if (! is_string($requestedId) || ! ctype_digit($requestedId)) {
                 return null;
             }
 

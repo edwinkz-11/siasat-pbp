@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Dosen;
 
 use App\Http\Controllers\Controller;
 use App\Support\DosenProfil;
+use App\Support\PeriodeKelas;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -70,7 +71,7 @@ class KrsController extends Controller
             ->join('mahasiswa', 'mahasiswa.nim', '=', 'krs.nim')
             ->where('krs.id_krs', $idKrs)
             ->where('mahasiswa.kode_dosen_pa', $dosen?->kode_dosen)
-            ->select('krs.id_krs', 'krs.status', 'mahasiswa.status_akademik')
+            ->select('krs.id_krs', 'krs.id_kelas', 'krs.status', 'mahasiswa.status_akademik')
             ->first();
 
         if ($krs === null) {
@@ -89,12 +90,28 @@ class KrsController extends Controller
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        DB::table('krs')->where('id_krs', $idKrs)->update([
-            'status' => $status,
-            'disetujui_oleh' => $dosen->kode_dosen,
-            'tgl_persetujuan' => now(),
-            'keterangan' => $validated['keterangan'] ?? null,
-        ]);
+        if ($status === self::STATUS_SETUJU && PeriodeKelas::aktif((int) $krs->id_kelas) === null) {
+            return response()->json([
+                'message' => 'KRS di luar periode aktif tidak dapat disetujui. KRS masih dapat ditolak.',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        // Baris hanya berubah bila masih menunggu, sehingga keputusan yang datang belakangan tidak menimpa.
+        $berubah = DB::table('krs')
+            ->where('id_krs', $idKrs)
+            ->where('status', self::STATUS_MENUNGGU)
+            ->update([
+                'status' => $status,
+                'disetujui_oleh' => $dosen->kode_dosen,
+                'tgl_persetujuan' => now(),
+                'keterangan' => $validated['keterangan'] ?? null,
+            ]);
+
+        if ($berubah === 0) {
+            return response()->json([
+                'message' => 'KRS ini sudah diproses.',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
 
         return response()->json(['message' => $pesan]);
     }
