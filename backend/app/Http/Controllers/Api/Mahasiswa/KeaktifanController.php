@@ -171,6 +171,7 @@ class KeaktifanController extends Controller
             'kategori' => $row->kategori,
             'nama_file_bukti' => $row->nama_file_bukti,
             'status' => $row->status,
+            'alasan_penolakan' => $row->alasan_penolakan,
             'created_at' => $row->created_at,
         ];
     }
