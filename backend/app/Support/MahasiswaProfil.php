@@ -18,9 +18,13 @@ class MahasiswaProfil
             ->where('mahasiswa.id_akun', $idAkun)
             ->select([
                 'mahasiswa.nim',
+                'mahasiswa.id_prodi',
                 'mahasiswa.nama',
+                'mahasiswa.status_akademik',
                 'prodi.nama_prodi',
                 'prodi.sks_min_lulus',
+                'prodi.biaya_registrasi',
+                'prodi.biaya_bpp',
                 'fakultas.nama_fakultas',
                 'dosen.nama_dosen as nama_dosen_pa',
             ])
@@ -45,6 +49,8 @@ class MahasiswaProfil
                 ->where('id_periode', $periodeAktif->id_periode)
                 ->first();
 
+        $selesai = $registrasi !== null && $registrasi->status === 'SELESAI';
+
         return [
             'nim' => $mahasiswa->nim,
             'nama' => $mahasiswa->nama,
@@ -56,8 +62,8 @@ class MahasiswaProfil
                 'tahun_ajaran' => $periodeAktif->tahun_ajaran,
                 'tipe_semester' => $periodeAktif->tipe_semester,
             ],
-            'semester_ke' => $registrasi !== null ? (int) $registrasi->semester_ke : null,
-            'beban_sks_maks' => $registrasi !== null ? (int) $registrasi->beban_sks_maks : null,
+            'semester_ke' => $selesai ? (int) $registrasi->semester_ke : null,
+            'beban_sks_maks' => $selesai ? (int) $registrasi->beban_sks_maks : null,
         ];
     }
 

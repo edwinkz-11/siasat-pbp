@@ -2,11 +2,12 @@ import HasilStudiPage from "../../pages/mahasiswa/HasilStudiPage";
 import JadwalKuliahPage from "../../pages/mahasiswa/JadwalKuliahPage";
 import KartuStudiPage from "../../pages/mahasiswa/KartuStudiPage";
 import KeaktifanPage from "../../pages/mahasiswa/KeaktifanPage";
+import RegistrasiMatakuliahPage from "../../pages/mahasiswa/RegistrasiMatakuliahPage";
+import RegistrasiUlangPage from "../../pages/mahasiswa/RegistrasiUlangPage";
 import RekapPembayaranPage from "../../pages/mahasiswa/RekapPembayaranPage";
 import TagihanPage from "../../pages/mahasiswa/TagihanPage";
 import TranskripPage from "../../pages/mahasiswa/TranskripPage";
 import UnduhJadwalPage from "../../pages/mahasiswa/UnduhJadwalPage";
-import PlaceholderPage from "../../pages/PlaceholderPage";
 
 /**
  * Daftar fitur untuk role MAHASISWA. Satu entri = satu menu sidebar + satu rute /mahasiswa/<path>.
@@ -21,19 +22,14 @@ const mahasiswaModules = [
     label: "Registrasi Ulang",
     icon: "registration",
     group: GROUP,
-    element: <PlaceholderPage title="Registrasi Ulang" icon="registration" />,
+    element: <RegistrasiUlangPage />,
   },
   {
     path: "registrasi-matakuliah",
     label: "Registrasi Matakuliah",
     icon: "course-registration",
     group: GROUP,
-    element: (
-      <PlaceholderPage
-        title="Registrasi Matakuliah"
-        icon="course-registration"
-      />
-    ),
+    element: <RegistrasiMatakuliahPage />,
   },
   {
     path: "kartu-studi",

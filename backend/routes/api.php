@@ -20,6 +20,8 @@ use App\Http\Controllers\Api\Mahasiswa\HomeController as MahasiswaHomeController
 use App\Http\Controllers\Api\Mahasiswa\JadwalController as MahasiswaJadwalController;
 use App\Http\Controllers\Api\Mahasiswa\KartuStudiController as MahasiswaKartuStudiController;
 use App\Http\Controllers\Api\Mahasiswa\KeaktifanController as MahasiswaKeaktifanController;
+use App\Http\Controllers\Api\Mahasiswa\RegistrasiMatakuliahController as MahasiswaRegistrasiMatakuliahController;
+use App\Http\Controllers\Api\Mahasiswa\RegistrasiUlangController as MahasiswaRegistrasiUlangController;
 use App\Http\Controllers\Api\Mahasiswa\RekapPembayaranController as MahasiswaRekapPembayaranController;
 use App\Http\Controllers\Api\Mahasiswa\TagihanController as MahasiswaTagihanController;
 use App\Http\Controllers\Api\Mahasiswa\TranskripController as MahasiswaTranskripController;
@@ -70,6 +72,10 @@ Route::middleware(['auth:sanctum', 'role:MAHASISWA', TolakNilaiBoolean::class])
 
         Route::get('/home', [MahasiswaHomeController::class, 'show'])->name('home');
         Route::put('/data-administrasi', [MahasiswaHomeController::class, 'updateAdministrasi'])->name('data-administrasi.update');
+        Route::get('/registrasi-ulang', [MahasiswaRegistrasiUlangController::class, 'show'])->name('registrasi-ulang.show');
+        Route::post('/registrasi-ulang', [MahasiswaRegistrasiUlangController::class, 'store'])->name('registrasi-ulang.store');
+        Route::get('/registrasi-matakuliah', [MahasiswaRegistrasiMatakuliahController::class, 'index'])->name('registrasi-matakuliah.index');
+        Route::post('/registrasi-matakuliah', [MahasiswaRegistrasiMatakuliahController::class, 'store'])->name('registrasi-matakuliah.store');
         Route::get('/kartu-studi', [MahasiswaKartuStudiController::class, 'index'])->name('kartu-studi.index');
         Route::get('/kartu-studi/pdf', [MahasiswaKartuStudiController::class, 'pdf'])->name('kartu-studi.pdf');
         Route::delete('/kartu-studi/{idKrs}', [MahasiswaKartuStudiController::class, 'destroy'])->where('idKrs', '[0-9]{1,18}')->name('kartu-studi.destroy');

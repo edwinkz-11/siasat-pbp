@@ -1,0 +1,66 @@
+.rm-alert .app-alert {
+  border-left: 3px solid currentcolor;
+}
+
+.rm-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 14px var(--space-5);
+  font-size: 14px;
+}
+
+.rm-table {
+  min-width: 820px;
+}
+
+.rm-table th {
+  color: var(--color-primary-dark);
+  font-size: 13px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.rm-table td {
+  padding: 14px var(--space-4);
+  vertical-align: middle;
+}
+
+.rm-table tbody tr:nth-child(even) {
+  background: var(--color-surface-muted);
+}
+
+.rm-col-num {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.rm-empty-cell {
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.rm-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.rm-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
