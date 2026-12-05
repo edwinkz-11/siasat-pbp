@@ -203,6 +203,11 @@ function KartuStudiPage() {
                     </td>
                     <td>
                       <KartuStudiStatus status={item.status} />
+                      {item.status === "DITOLAK" && item.keterangan && (
+                        <span className="app-table-sub app-wrap">
+                          Alasan: {item.keterangan}
+                        </span>
+                      )}
                     </td>
                     <td>
                       {item.can_hapus ? (

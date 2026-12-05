@@ -226,6 +226,11 @@ function PengajuanListSection({ pengajuan, onOpenForm, onOpenBukti }) {
                     </td>
                     <td>
                       <StatusBadge status={item.status} />
+                      {item.status === "DITOLAK" && item.alasan_penolakan && (
+                        <span className="app-table-sub app-wrap">
+                          Alasan: {item.alasan_penolakan}
+                        </span>
+                      )}
                     </td>
                   </tr>
                 ))

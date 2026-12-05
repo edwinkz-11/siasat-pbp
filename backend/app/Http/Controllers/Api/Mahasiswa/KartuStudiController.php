@@ -245,6 +245,7 @@ class KartuStudiController extends Controller
                 'krs.id_kelas',
                 'krs.jenis_ambil',
                 'krs.status',
+                'krs.keterangan',
                 'matakuliah.kode_mk',
                 'matakuliah.nama_mk',
                 'matakuliah.sks',
@@ -315,6 +316,7 @@ class KartuStudiController extends Controller
                 'jenis_ambil' => $row->jenis_ambil,
                 'sks' => (int) $row->sks,
                 'status' => $row->status,
+                'keterangan' => $row->keterangan,
                 'dosen' => $dosen,
                 'jadwal' => $jadwal,
                 'can_hapus' => $krsOpen
