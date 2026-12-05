@@ -1,10 +1,8 @@
-import PlaceholderPage from "../../pages/PlaceholderPage";
+import InputNilaiPage from "../../pages/dosen/InputNilaiPage";
+import KelasSayaPage from "../../pages/dosen/KelasSayaPage";
+import PersetujuanKrsPage from "../../pages/dosen/PersetujuanKrsPage";
+import PresensiPage from "../../pages/dosen/PresensiPage";
 
-/**
- * Daftar fitur untuk role DOSEN. Satu entri = satu menu sidebar + satu rute /dosen/<path>.
- * `group` menentukan judul kelompok menu di sidebar. Saat fitur selesai, ganti `element`
- * dengan halaman aslinya.
- */
 const GROUP = "Akademik";
 
 const dosenModules = [
@@ -13,28 +11,28 @@ const dosenModules = [
     label: "Kelas Saya",
     icon: "classroom",
     group: GROUP,
-    element: <PlaceholderPage title="Kelas Saya" icon="classroom" />,
+    element: <KelasSayaPage />,
   },
   {
     path: "presensi",
     label: "Presensi",
     icon: "attendance",
     group: GROUP,
-    element: <PlaceholderPage title="Presensi" icon="attendance" />,
+    element: <PresensiPage />,
   },
   {
     path: "nilai",
     label: "Input Nilai",
     icon: "grading",
     group: GROUP,
-    element: <PlaceholderPage title="Input Nilai" icon="grading" />,
+    element: <InputNilaiPage />,
   },
   {
     path: "persetujuan-krs",
     label: "Persetujuan KRS",
     icon: "approval",
     group: GROUP,
-    element: <PlaceholderPage title="Persetujuan KRS" icon="approval" />,
+    element: <PersetujuanKrsPage />,
   },
 ];
 

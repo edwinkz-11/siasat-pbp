@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { fetchKelasDetailRequest } from "../../api/dosen";
+import { fetchKelasDetailRequest } from "../../api/dosen-portal";
 import Alert from "../../components/ui/Alert";
 import EmptyState from "../../components/ui/EmptyState";
 import PageHeader from "../../components/ui/PageHeader";

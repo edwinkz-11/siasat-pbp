@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import { fetchKelasRequest } from "../api/dosen";
+import { fetchKelasRequest } from "../api/dosen-portal";
 
 /**
  * Memuat daftar kelas yang diampu dosen (periode aktif) dan menyimpan kelas

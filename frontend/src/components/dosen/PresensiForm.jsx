@@ -3,7 +3,7 @@ import {
   PRESENSI_STATUS,
   fetchPresensiRequest,
   savePresensiRequest,
-} from "../../api/dosen";
+} from "../../api/dosen-portal";
 import Alert from "../ui/Alert";
 import EmptyState from "../ui/EmptyState";
 import "../../pages/dosen/DosenPages.css";

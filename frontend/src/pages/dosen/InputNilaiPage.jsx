@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchNilaiRequest, saveNilaiRequest } from "../../api/dosen";
+import { fetchNilaiRequest, saveNilaiRequest } from "../../api/dosen-portal";
 import KelasSelect from "../../components/dosen/KelasSelect";
 import Alert from "../../components/ui/Alert";
 import EmptyState from "../../components/ui/EmptyState";

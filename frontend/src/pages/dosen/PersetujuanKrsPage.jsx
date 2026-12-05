@@ -3,7 +3,7 @@ import {
   fetchKrsMenungguRequest,
   setujuiKrsRequest,
   tolakKrsRequest,
-} from "../../api/dosen";
+} from "../../api/dosen-portal";
 import Alert from "../../components/ui/Alert";
 import EmptyState from "../../components/ui/EmptyState";
 import PageHeader from "../../components/ui/PageHeader";

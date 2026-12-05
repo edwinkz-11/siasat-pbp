@@ -4,7 +4,7 @@ import {
   createPertemuanRequest,
   fetchPertemuanRequest,
   tutupPresensiRequest,
-} from "../../api/dosen";
+} from "../../api/dosen-portal";
 import KelasSelect from "../../components/dosen/KelasSelect";
 import PresensiForm from "../../components/dosen/PresensiForm";
 import Alert from "../../components/ui/Alert";
