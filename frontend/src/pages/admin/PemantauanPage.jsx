@@ -11,6 +11,7 @@ import StatusBadge from "../../components/ui/StatusBadge";
 import useFetch from "../../hooks/useFetch";
 import { downloadCsv } from "../../utils/downloadCsv";
 import KoreksiNilaiForm from "./KoreksiNilaiForm";
+import TarikKrsForm from "./TarikKrsForm";
 
 function kelasColumns(onPilih) {
   return [
@@ -157,9 +158,15 @@ function DetailKelas({ idKelas, onKembali }) {
   const { data: response, error } = useFetch(request);
   // Diisi setelah koreksi supaya tabel menampilkan nilai terbaru dari server.
   const [segar, setSegar] = useState(null);
-  const [dikoreksi, setDikoreksi] = useState(null);
+  // Hanya satu formulir terbuka: koreksi nilai atau tarik persetujuan.
+  const [formulir, setFormulir] = useState(null);
   const [berhasil, setBerhasil] = useState("");
   const detail = segar ?? response?.data;
+
+  function bukaFormulir(jenis, peserta) {
+    setBerhasil("");
+    setFormulir({ jenis, peserta });
+  }
 
   const kolom = [
     ...PESERTA_COLUMNS,
@@ -168,22 +175,30 @@ function DetailKelas({ idKelas, onKembali }) {
       label: "Aksi",
       render: (row) =>
         row.status_krs === "DISETUJUI" && (
-          <button
-            type="button"
-            className="app-button app-button--ghost app-button--small app-nowrap"
-            onClick={() => {
-              setBerhasil("");
-              setDikoreksi(row);
-            }}
-          >
-            Koreksi nilai
-          </button>
+          <div className="app-row-actions">
+            <button
+              type="button"
+              className="app-button app-button--ghost app-button--small app-nowrap"
+              onClick={() => bukaFormulir("nilai", row)}
+            >
+              Koreksi nilai
+            </button>
+            {row.bisa_ditarik && (
+              <button
+                type="button"
+                className="app-button app-button--ghost app-button--small app-nowrap"
+                onClick={() => bukaFormulir("krs", row)}
+              >
+                Tarik persetujuan
+              </button>
+            )}
+          </div>
         ),
     },
   ];
 
-  async function selesaiKoreksi(message) {
-    setDikoreksi(null);
+  async function selesai(message) {
+    setFormulir(null);
     setBerhasil(message);
     setSegar((await request()).data);
   }
@@ -233,13 +248,23 @@ function DetailKelas({ idKelas, onKembali }) {
 
           {berhasil && <Alert type="success">{berhasil}</Alert>}
 
-          {dikoreksi && (
+          {formulir?.jenis === "nilai" && (
             <KoreksiNilaiForm
-              key={dikoreksi.id_krs}
+              key={formulir.peserta.id_krs}
               idKelas={idKelas}
-              peserta={dikoreksi}
-              onSelesai={selesaiKoreksi}
-              onBatal={() => setDikoreksi(null)}
+              peserta={formulir.peserta}
+              onSelesai={selesai}
+              onBatal={() => setFormulir(null)}
+            />
+          )}
+
+          {formulir?.jenis === "krs" && (
+            <TarikKrsForm
+              key={formulir.peserta.id_krs}
+              idKelas={idKelas}
+              peserta={formulir.peserta}
+              onSelesai={selesai}
+              onBatal={() => setFormulir(null)}
             />
           )}
 

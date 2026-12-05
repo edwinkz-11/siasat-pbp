@@ -15,3 +15,7 @@ export function getPemantauanKelasRequest(idKelas) {
 export function koreksiNilaiRequest(idKelas, idKrs, body) {
   return apiRequest(`${BASE_PATH}/${idKelas}/nilai/${idKrs}`, { method: "PUT", body });
 }
+
+export function tarikKrsRequest(idKelas, idKrs, body) {
+  return apiRequest(`${BASE_PATH}/${idKelas}/krs/${idKrs}/tarik`, { method: "POST", body });
+}
