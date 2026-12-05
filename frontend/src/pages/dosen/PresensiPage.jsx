@@ -7,6 +7,7 @@ import {
 } from "../../api/dosen-portal";
 import KelasSelect from "../../components/dosen/KelasSelect";
 import PresensiForm from "../../components/dosen/PresensiForm";
+import RekapPresensi from "../../components/dosen/RekapPresensi";
 import Alert from "../../components/ui/Alert";
 import EmptyState from "../../components/ui/EmptyState";
 import PageHeader from "../../components/ui/PageHeader";
@@ -274,6 +275,8 @@ function PresensiKelas({ idKelas }) {
           </div>
         )}
       </section>
+
+      <RekapPresensi idKelas={idKelas} reloadKey={reload} />
 
       {selectedId && (
         <PresensiForm

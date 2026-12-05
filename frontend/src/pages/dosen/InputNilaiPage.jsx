@@ -5,6 +5,7 @@ import Alert from "../../components/ui/Alert";
 import EmptyState from "../../components/ui/EmptyState";
 import PageHeader from "../../components/ui/PageHeader";
 import { useKelasDosen } from "../../hooks/useKelasDosen";
+import { downloadCsv } from "../../utils/downloadCsv";
 import "./DosenPages.css";
 
 /**
@@ -96,6 +97,19 @@ function NilaiKelas({ idKelas }) {
     }
   }
 
+  function handleDownload() {
+    downloadCsv(
+      `nilai-kelas-${idKelas}.csv`,
+      ["NIM", "Nama", "Nilai Angka", "Nilai Huruf"],
+      rows.map((item) => [
+        item.nim,
+        item.nama,
+        item.nilai_angka ?? "",
+        item.nilai_huruf ?? "",
+      ]),
+    );
+  }
+
   if (isLoading) {
     return <EmptyState text="Memuat daftar nilai..." />;
   }
@@ -162,6 +176,14 @@ function NilaiKelas({ idKelas }) {
           <div className="dsn-actions">
             <button type="submit" className="app-button" disabled={isSaving}>
               {isSaving ? "Menyimpan..." : "Simpan nilai"}
+            </button>
+            <button
+              type="button"
+              className="app-button app-button--ghost"
+              onClick={handleDownload}
+              disabled={isSaving}
+            >
+              Unduh CSV
             </button>
           </div>
         </form>

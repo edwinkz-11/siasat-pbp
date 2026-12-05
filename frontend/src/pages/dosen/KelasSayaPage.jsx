@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, useSearchParams } from "react-router";
+import { fetchKelasPeriodeRequest } from "../../api/dosen-extra";
 import { fetchKelasDetailRequest } from "../../api/dosen-portal";
 import Alert from "../../components/ui/Alert";
 import EmptyState from "../../components/ui/EmptyState";
 import PageHeader from "../../components/ui/PageHeader";
-import { useKelasDosen } from "../../hooks/useKelasDosen";
 import "./DosenPages.css";
 
 // Samakan dengan path menu dosen di routes/navigation.js.
@@ -13,6 +13,12 @@ const NILAI_PATH = "/dosen/nilai";
 
 function formatJam(value) {
   return value ? String(value).slice(0, 5) : "-";
+}
+
+function labelPeriode(periode) {
+  return `${periode.tahun_ajaran} ${periode.tipe_semester}${
+    periode.is_aktif ? " (aktif)" : ""
+  }`;
 }
 
 /**
@@ -118,8 +124,62 @@ function KelasDetail({ idKelas }) {
 }
 
 function KelasSayaPage() {
-  const { kelas, periode, isLoading, error, idKelas, setIdKelas } =
-    useKelasDosen();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [idPeriode, setIdPeriode] = useState(null);
+  const [state, setState] = useState({
+    kelas: [],
+    periode: null,
+    daftarPeriode: [],
+    isLoading: true,
+    error: null,
+  });
+
+  useEffect(() => {
+    let ignore = false;
+
+    fetchKelasPeriodeRequest(idPeriode)
+      .then((response) => {
+        if (!ignore) {
+          setState({
+            kelas: response.data ?? [],
+            periode: response.periode_aktif ?? null,
+            daftarPeriode: response.daftar_periode ?? [],
+            isLoading: false,
+            error: null,
+          });
+        }
+      })
+      .catch((error) => {
+        if (!ignore) {
+          setState((current) => ({
+            ...current,
+            kelas: [],
+            isLoading: false,
+            error: error.message || "Gagal memuat daftar kelas.",
+          }));
+        }
+      });
+
+    return () => {
+      ignore = true;
+    };
+  }, [idPeriode]);
+
+  const { kelas, periode, daftarPeriode, isLoading, error } = state;
+  const paramId = Number(searchParams.get("kelas")) || null;
+  const idKelas = kelas.some((item) => item.id_kelas === paramId)
+    ? paramId
+    : (kelas[0]?.id_kelas ?? null);
+  const isPeriodeAktif = Boolean(periode?.is_aktif);
+
+  function handleSelectKelas(id) {
+    setSearchParams({ kelas: String(id) }, { replace: true });
+  }
+
+  function handlePeriodeChange(event) {
+    setState((current) => ({ ...current, isLoading: true, error: null }));
+    setIdPeriode(Number(event.target.value));
+  }
 
   return (
     <div className="app-stack">
@@ -127,19 +187,49 @@ function KelasSayaPage() {
         title="Kelas Saya"
         description={
           periode
-            ? `Kelas yang Anda ampu pada ${periode.tahun_ajaran} ${periode.tipe_semester}.`
+            ? `Kelas yang Anda ampu pada ${periode.tahun_ajaran} ${periode.tipe_semester}${
+                isPeriodeAktif ? "." : " (bukan periode aktif)."
+              }`
             : "Kelas yang Anda ampu pada periode akademik aktif."
         }
       />
+
+      {daftarPeriode.length > 1 && (
+        <section className="app-card">
+          <div className="dsn-filter">
+            <label htmlFor="kelas-periode" className="dsn-label">
+              Periode
+            </label>
+            <select
+              id="kelas-periode"
+              className="dsn-select"
+              value={periode?.id_periode ?? ""}
+              onChange={handlePeriodeChange}
+              disabled={isLoading}
+            >
+              {!periode && (
+                <option value="" disabled>
+                  Pilih periode
+                </option>
+              )}
+              {daftarPeriode.map((item) => (
+                <option key={item.id_periode} value={item.id_periode}>
+                  {labelPeriode(item)}
+                </option>
+              ))}
+            </select>
+          </div>
+        </section>
+      )}
 
       {isLoading && <EmptyState text="Memuat daftar kelas..." />}
       {error && <Alert>{error}</Alert>}
 
       {!isLoading && !error && kelas.length === 0 && (
-        <EmptyState text="Belum ada kelas yang Anda ampu pada periode aktif." />
+        <EmptyState text="Belum ada kelas yang Anda ampu pada periode ini." />
       )}
 
-      {kelas.length > 0 && (
+      {!isLoading && kelas.length > 0 && (
         <section className="app-card">
           <div className="dsn-table-wrap">
             <table className="dsn-table">
@@ -175,22 +265,26 @@ function KelasSayaPage() {
                         <button
                           type="button"
                           className="app-button app-button--ghost dsn-button--small"
-                          onClick={() => setIdKelas(item.id_kelas)}
+                          onClick={() => handleSelectKelas(item.id_kelas)}
                         >
                           Detail
                         </button>
-                        <Link
-                          className="dsn-link"
-                          to={`${PRESENSI_PATH}?kelas=${item.id_kelas}`}
-                        >
-                          Presensi
-                        </Link>
-                        <Link
-                          className="dsn-link"
-                          to={`${NILAI_PATH}?kelas=${item.id_kelas}`}
-                        >
-                          Nilai
-                        </Link>
+                        {isPeriodeAktif && (
+                          <>
+                            <Link
+                              className="dsn-link"
+                              to={`${PRESENSI_PATH}?kelas=${item.id_kelas}`}
+                            >
+                              Presensi
+                            </Link>
+                            <Link
+                              className="dsn-link"
+                              to={`${NILAI_PATH}?kelas=${item.id_kelas}`}
+                            >
+                              Nilai
+                            </Link>
+                          </>
+                        )}
                       </div>
                     </td>
                   </tr>
@@ -201,7 +295,7 @@ function KelasSayaPage() {
         </section>
       )}
 
-      {idKelas && <KelasDetail key={idKelas} idKelas={idKelas} />}
+      {!isLoading && idKelas && <KelasDetail key={idKelas} idKelas={idKelas} />}
     </div>
   );
 }

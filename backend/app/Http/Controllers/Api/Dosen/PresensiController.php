@@ -121,8 +121,17 @@ class PresensiController extends Controller
             return $this->kelasTidakDitemukan();
         }
 
-        if ($this->findPertemuan($idKelas, $idPertemuan) === null) {
+        $pertemuan = $this->findPertemuan($idKelas, $idPertemuan);
+
+        if ($pertemuan === null) {
             return $this->pertemuanTidakDitemukan();
+        }
+
+        // Presensi yang sudah ditutup tidak boleh diubah sebelum dibuka kembali.
+        if ($pertemuan->presensi_ditutup_at !== null) {
+            return response()->json([
+                'message' => 'Presensi pertemuan ini sudah ditutup. Buka kembali sebelum mengubah.',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $validated = $request->validate([
@@ -168,6 +177,68 @@ class PresensiController extends Controller
         });
 
         return response()->json(['message' => 'Presensi berhasil disimpan.']);
+    }
+
+    /**
+     * Rekap kehadiran per mahasiswa untuk satu kelas (semua pertemuan).
+     */
+    public function rekap(Request $request, int $idKelas): JsonResponse
+    {
+        if (! $this->kelasMilikDosen($request, $idKelas)) {
+            return $this->kelasTidakDitemukan();
+        }
+
+        $idPertemuan = DB::table('pertemuan')
+            ->where('id_kelas', $idKelas)
+            ->pluck('id_pertemuan')
+            ->all();
+
+        $totalPertemuan = count($idPertemuan);
+
+        // Satu kolom hitung per status. Daftar STATUS berasal dari konstanta, bukan input pengguna.
+        $kolomHitung = array_map(
+            fn (string $status): string => "COALESCE(SUM(presensi.status = '{$status}'), 0) AS ".strtolower($status),
+            self::STATUS,
+        );
+
+        $rows = DB::table('krs')
+            ->join('mahasiswa', 'mahasiswa.nim', '=', 'krs.nim')
+            ->leftJoin('presensi', function ($join) use ($idPertemuan): void {
+                $join->on('presensi.id_krs', '=', 'krs.id_krs')
+                    ->whereIn('presensi.id_pertemuan', $idPertemuan);
+            })
+            ->where('krs.id_kelas', $idKelas)
+            ->where('krs.status', 'DISETUJUI')
+            ->groupBy('krs.id_krs', 'mahasiswa.nim', 'mahasiswa.nama')
+            ->orderBy('mahasiswa.nim')
+            ->selectRaw('krs.id_krs, mahasiswa.nim, mahasiswa.nama, '.implode(', ', $kolomHitung))
+            ->get()
+            ->map(function ($row) use ($totalPertemuan): array {
+                $data = [
+                    'id_krs' => (int) $row->id_krs,
+                    'nim' => $row->nim,
+                    'nama' => $row->nama,
+                ];
+
+                foreach (self::STATUS as $status) {
+                    $kolom = strtolower($status);
+                    $data[$kolom] = (int) $row->{$kolom};
+                }
+
+                $data['persen_hadir'] = $totalPertemuan > 0
+                    ? round($data['hadir'] / $totalPertemuan * 100, 1)
+                    : 0;
+
+                return $data;
+            })
+            ->values();
+
+        return response()->json([
+            'data' => [
+                'total_pertemuan' => $totalPertemuan,
+                'mahasiswa' => $rows,
+            ],
+        ]);
     }
 
     /**

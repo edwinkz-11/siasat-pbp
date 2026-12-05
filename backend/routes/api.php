@@ -348,4 +348,8 @@ Route::middleware(['auth:sanctum', 'role:ADMIN', TolakNilaiBoolean::class])
                     ->where(['idKelas' => '[0-9]{1,18}', 'idPertemuan' => '[0-9]{1,18}'])->name('presensi.buka');
                 Route::post('/presensi/{idKelas}/pertemuan/{idPertemuan}/tutup', [DosenPresensiController::class, 'tutup'])
                     ->where(['idKelas' => '[0-9]{1,18}', 'idPertemuan' => '[0-9]{1,18}'])->name('presensi.tutup');
+                Route::get('/presensi/{idKelas}', [DosenPresensiController::class, 'index'])
+                    ->where('idKelas', '[0-9]{1,18}')->name('presensi.index');
+                Route::get('/presensi/{idKelas}/rekap', [DosenPresensiController::class, 'rekap'])
+                    ->where('idKelas', '[0-9]{1,18}')->name('presensi.rekap');
      });

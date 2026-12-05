@@ -1,0 +1,10 @@
+.rekap-low td:last-child {
+  font-weight: 700;
+  color: #b42318;
+}
+
+.rekap-note {
+  margin: 0.75rem 0 0;
+  font-size: 0.8125rem;
+  opacity: 0.75;
+}

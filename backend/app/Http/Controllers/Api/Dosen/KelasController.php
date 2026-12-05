@@ -12,7 +12,8 @@ use Symfony\Component\HttpFoundation\Response;
 class KelasController extends Controller
 {
     /**
-     * Daftar kelas yang diampu dosen pada periode akademik aktif (via dosen_kelas).
+     * Daftar kelas yang diampu dosen (via dosen_kelas).
+     * Tanpa parameter: periode akademik aktif. Dengan ?id_periode=ID: periode tersebut.
      */
     public function index(Request $request): JsonResponse
     {
@@ -22,17 +23,42 @@ class KelasController extends Controller
             return response()->json(['message' => 'Profil dosen tidak ditemukan.'], Response::HTTP_NOT_FOUND);
         }
 
-        $periodeAktif = DB::table('periode_akademik')->where('is_aktif', true)->first();
+        $daftarPeriode = DB::table('periode_akademik')
+            ->orderByDesc('id_periode')
+            ->get(['id_periode', 'tahun_ajaran', 'tipe_semester', 'is_aktif'])
+            ->map(fn ($p): array => [
+                'id_periode' => (int) $p->id_periode,
+                'tahun_ajaran' => $p->tahun_ajaran,
+                'tipe_semester' => $p->tipe_semester,
+                'is_aktif' => (bool) $p->is_aktif,
+            ])
+            ->values();
+
+        $idDiminta = (int) $request->query('id_periode', 0);
+
+        if ($idDiminta > 0) {
+            $periodeAktif = $daftarPeriode->firstWhere('id_periode', $idDiminta);
+
+            if ($periodeAktif === null) {
+                return response()->json(['message' => 'Periode tidak ditemukan.'], Response::HTTP_NOT_FOUND);
+            }
+        } else {
+            $periodeAktif = $daftarPeriode->firstWhere('is_aktif', true);
+        }
 
         if ($periodeAktif === null) {
-            return response()->json(['data' => [], 'periode_aktif' => null]);
+            return response()->json([
+                'data' => [],
+                'periode_aktif' => null,
+                'daftar_periode' => $daftarPeriode,
+            ]);
         }
 
         $rows = DB::table('dosen_kelas')
             ->join('kelas', 'kelas.id_kelas', '=', 'dosen_kelas.id_kelas')
             ->join('matakuliah', 'matakuliah.kode_mk', '=', 'kelas.kode_mk')
             ->where('dosen_kelas.kode_dosen', $dosen->kode_dosen)
-            ->where('kelas.id_periode', $periodeAktif->id_periode)
+            ->where('kelas.id_periode', $periodeAktif['id_periode'])
             ->select([
                 'kelas.id_kelas',
                 'kelas.kode_kelas',
@@ -48,10 +74,8 @@ class KelasController extends Controller
 
         return response()->json([
             'data' => $rows,
-            'periode_aktif' => [
-                'tahun_ajaran' => $periodeAktif->tahun_ajaran,
-                'tipe_semester' => $periodeAktif->tipe_semester,
-            ],
+            'periode_aktif' => $periodeAktif,
+            'daftar_periode' => $daftarPeriode,
         ]);
     }
 
