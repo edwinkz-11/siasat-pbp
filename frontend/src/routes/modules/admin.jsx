@@ -4,6 +4,7 @@ import DataMasterPage from "../../pages/admin/DataMasterPage";
 import KeaktifanPage from "../../pages/admin/KeaktifanPage";
 import KelasJadwalPage from "../../pages/admin/KelasJadwalPage";
 import PengajuanKkmPage from "../../pages/admin/PengajuanKkmPage";
+import PemantauanPage from "../../pages/admin/PemantauanPage";
 import PeriodeAkademikPage from "../../pages/admin/PeriodeAkademikPage";
 import RekapPage from "../../pages/admin/RekapPage";
 import TagihanPage from "../../pages/admin/TagihanPage";
@@ -57,6 +58,13 @@ const adminModules = [
     icon: "approval",
     group: GROUP,
     element: <PengajuanKkmPage />,
+  },
+  {
+    path: "pemantauan",
+    label: "Pemantauan Kelas",
+    icon: "classroom",
+    group: GROUP,
+    element: <PemantauanPage />,
   },
   {
     path: "administrasi",

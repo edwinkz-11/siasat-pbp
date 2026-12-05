@@ -1,0 +1,13 @@
+import { apiRequest } from "./client";
+
+const BASE_PATH = "/admin/pemantauan";
+
+export function getPemantauanRequest(idPeriode) {
+  const query = idPeriode ? `?id_periode=${idPeriode}` : "";
+
+  return apiRequest(`${BASE_PATH}${query}`, { method: "GET" });
+}
+
+export function getPemantauanKelasRequest(idKelas) {
+  return apiRequest(`${BASE_PATH}/${idKelas}`, { method: "GET" });
+}

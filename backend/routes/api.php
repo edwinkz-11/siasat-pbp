@@ -10,6 +10,7 @@ use App\Http\Controllers\Api\Admin\KeaktifanController;
 use App\Http\Controllers\Api\Admin\KelasController;
 use App\Http\Controllers\Api\Admin\MahasiswaController;
 use App\Http\Controllers\Api\Admin\MatakuliahController;
+use App\Http\Controllers\Api\Admin\PemantauanController;
 use App\Http\Controllers\Api\Admin\PengajuanKkmController;
 use App\Http\Controllers\Api\Admin\PeriodeAkademikController;
 use App\Http\Controllers\Api\Admin\ProdiController;
@@ -131,6 +132,14 @@ Route::middleware(['auth:sanctum', 'role:ADMIN', TolakNilaiBoolean::class])
                 Route::post('/{idPengajuan}/setujui', 'setujui')->where('idPengajuan', '[0-9]{1,18}')->name('setujui');
                 Route::post('/{idPengajuan}/tolak', 'tolak')->where('idPengajuan', '[0-9]{1,18}')->name('tolak');
                 Route::get('/{idPengajuan}/bukti', 'bukti')->where('idPengajuan', '[0-9]{1,18}')->name('bukti');
+            });
+
+        Route::prefix('pemantauan')
+            ->name('pemantauan.')
+            ->controller(PemantauanController::class)
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::get('/{idKelas}', 'show')->where('idKelas', '[0-9]{1,18}')->name('show');
             });
 
         Route::prefix('rekap')
