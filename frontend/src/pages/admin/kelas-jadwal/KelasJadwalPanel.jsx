@@ -126,6 +126,20 @@ function KelasJadwalPanel({ idPeriode, options, filterSlot }) {
   });
 
   const isEditing = crud.form?.mode === "edit";
+  const bentrok = crud.fieldErrors.bentrok_mahasiswa;
+
+  // Persetujuan hanya berlaku untuk jadwal yang diperingatkan, jadi dibatalkan bila jadwal diubah.
+  const formCrud = {
+    ...crud,
+    setFieldValue(name, value) {
+      crud.setFieldValue(name, value);
+
+      if (name === "jadwal") {
+        crud.setFieldValue("konfirmasi_bentrok", "");
+        crud.setFieldValue("bentrok_mahasiswa", undefined);
+      }
+    },
+  };
 
   const columns = [
     {
@@ -231,13 +245,40 @@ function KelasJadwalPanel({ idPeriode, options, filterSlot }) {
           onCancel={crud.closeForm}
         >
           <KelasForm
-            crud={crud}
+            crud={formCrud}
             isEditing={isEditing}
             matakuliahOptions={options.matakuliah}
             periodeOptions={options.periode}
             dosenOptions={options.dosen}
             ruangOptions={options.ruang}
           />
+
+          {bentrok && (
+            <Alert>
+              <strong>Perubahan ini membuat jadwal mahasiswa bentrok:</strong>
+              <ul>
+                {bentrok.map((pesan) => (
+                  <li key={pesan}>{pesan}</li>
+                ))}
+              </ul>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={crud.values.konfirmasi_bentrok === 1}
+                  onChange={(event) =>
+                    // Lewat crud.values saja, supaya daftar di atas tetap terlihat.
+                    crud.handleChange({
+                      target: {
+                        name: "konfirmasi_bentrok",
+                        value: event.target.checked ? 1 : "",
+                      },
+                    })
+                  }
+                />{" "}
+                Saya sudah membaca daftar ini, simpan tetap.
+              </label>
+            </Alert>
+          )}
         </FormCard>
       )}
 
