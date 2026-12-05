@@ -168,7 +168,7 @@ function KelasJadwalPanel({ idPeriode, options, filterSlot }) {
       label: "Jadwal",
       render: (kelas) =>
         kelas.jadwal.map((jadwal) => (
-          <span className="app-table-sub" key={jadwal.id_jadwal}>
+          <span className="app-table-sub app-nowrap" key={jadwal.id_jadwal}>
             {jadwal.hari_nama} {jadwal.jam_mulai}-{jadwal.jam_selesai},{" "}
             {jadwal.kode_ruang}
           </span>

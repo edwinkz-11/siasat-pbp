@@ -14,6 +14,7 @@ import EmptyState from "../../../components/ui/EmptyState";
 import FormCard from "../../../components/ui/FormCard";
 import FormField from "../../../components/ui/FormField";
 import useCrudPage from "../../../hooks/useCrudPage";
+import { formatTanggal } from "../tagihan/format";
 
 const EMPTY_VALUES = {
   nim: "",
@@ -118,7 +119,11 @@ function KegiatanList({ filters, mahasiswaOptions, kategoriOptions, filterSlot }
       ),
     },
     { key: "nama_kategori", label: "Kategori" },
-    { key: "tanggal_kegiatan", label: "Tanggal" },
+    {
+      key: "tanggal_kegiatan",
+      label: "Tanggal",
+      render: (kegiatan) => formatTanggal(kegiatan.tanggal_kegiatan),
+    },
     { key: "poin", label: "Poin", align: "right" },
     {
       key: "aksi",

@@ -170,9 +170,11 @@ function PeriodeAkademikPage() {
       render: (periode) => (
         <>
           <StatusBadge status={periode.status_reg_ulang} />
-          <span className="app-table-sub">
-            {formatDateTime(periode.reg_ulang_buka)} -{" "}
-            {formatDateTime(periode.reg_ulang_tutup)}
+          <span className="app-table-sub app-nowrap">
+            {formatDateTime(periode.reg_ulang_buka)}
+          </span>
+          <span className="app-table-sub app-nowrap">
+            s.d. {formatDateTime(periode.reg_ulang_tutup)}
           </span>
         </>
       ),
@@ -183,9 +185,11 @@ function PeriodeAkademikPage() {
       render: (periode) => (
         <>
           <StatusBadge status={periode.status_krs} />
-          <span className="app-table-sub">
-            {formatDateTime(periode.krs_buka)} -{" "}
-            {formatDateTime(periode.krs_tutup)}
+          <span className="app-table-sub app-nowrap">
+            {formatDateTime(periode.krs_buka)}
+          </span>
+          <span className="app-table-sub app-nowrap">
+            s.d. {formatDateTime(periode.krs_tutup)}
           </span>
         </>
       ),

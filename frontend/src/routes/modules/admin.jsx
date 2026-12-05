@@ -3,7 +3,9 @@ import DataAdministrasiPage from "../../pages/admin/DataAdministrasiPage";
 import DataMasterPage from "../../pages/admin/DataMasterPage";
 import KeaktifanPage from "../../pages/admin/KeaktifanPage";
 import KelasJadwalPage from "../../pages/admin/KelasJadwalPage";
+import PengajuanKkmPage from "../../pages/admin/PengajuanKkmPage";
 import PeriodeAkademikPage from "../../pages/admin/PeriodeAkademikPage";
+import RekapPage from "../../pages/admin/RekapPage";
 import TagihanPage from "../../pages/admin/TagihanPage";
 
 /**
@@ -50,6 +52,13 @@ const adminModules = [
     element: <KeaktifanPage />,
   },
   {
+    path: "pengajuan-kkm",
+    label: "Pengajuan KKM",
+    icon: "approval",
+    group: GROUP,
+    element: <PengajuanKkmPage />,
+  },
+  {
     path: "administrasi",
     label: "Data Administrasi",
     icon: "file",
@@ -62,6 +71,13 @@ const adminModules = [
     icon: "billing",
     group: GROUP,
     element: <TagihanPage />,
+  },
+  {
+    path: "rekap",
+    label: "Rekap",
+    icon: "payment-recap",
+    group: GROUP,
+    element: <RekapPage />,
   },
 ];
 
