@@ -17,6 +17,8 @@ class TagihanRequest extends FormRequest
      */
     public const STATUS_DAPAT_DITAGIH = ['AKTIF', 'CUTI'];
 
+    public const PESAN_GANDA = 'Mahasiswa ini sudah punya tagihan jenis tersebut pada periode ini. Batalkan tagihan lama jika ingin menerbitkan ulang.';
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -170,16 +172,22 @@ class TagihanRequest extends FormRequest
 
     private function checkTagihanGanda(Validator $validator): void
     {
-        $exists = DB::table('tagihan')
-            ->where('nim', $this->input('nim'))
-            ->where('id_periode', $this->input('id_periode'))
-            ->where('jenis', $this->input('jenis'))
+        if (self::tagihanHidupAda($this->input('nim'), $this->input('id_periode'), $this->input('jenis'))) {
+            $validator->errors()->add('jenis', self::PESAN_GANDA);
+        }
+    }
+
+    /**
+     * Whether the student already has an invoice of this type and period that is not cancelled.
+     */
+    public static function tagihanHidupAda(string $nim, int|string $idPeriode, string $jenis): bool
+    {
+        return DB::table('tagihan')
+            ->where('nim', $nim)
+            ->where('id_periode', $idPeriode)
+            ->where('jenis', $jenis)
             ->where('status', '!=', 'BATAL')
             ->exists();
-
-        if ($exists) {
-            $validator->errors()->add('jenis', 'Mahasiswa ini sudah punya tagihan jenis tersebut pada periode ini. Batalkan tagihan lama jika ingin menerbitkan ulang.');
-        }
     }
 
     private function checkTotal(Validator $validator): void

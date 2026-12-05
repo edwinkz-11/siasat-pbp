@@ -30,13 +30,16 @@ class AppServiceProvider extends ServiceProvider
         Model::preventLazyLoading(! app()->isProduction());
 
         RateLimiter::for('login', function (Request $request): Limit {
-            $identifier = Str::lower(trim((string) $request->input('username', 'guest')));
+            // Arrays reach the limiter before validation does, so only strings are used as the key.
+            $username = $request->input('username');
+            $identifier = Str::lower(trim(is_string($username) ? $username : 'guest'));
 
             return Limit::perMinute(10)->by($identifier.'|'.$request->ip());
         });
 
         RateLimiter::for('password-reset', function (Request $request): Limit {
-            $email = Str::lower(trim((string) $request->input('email', 'guest')));
+            $input = $request->input('email');
+            $email = Str::lower(trim(is_string($input) ? $input : 'guest'));
 
             return Limit::perMinute(5)->by($email.'|'.$request->ip());
         });

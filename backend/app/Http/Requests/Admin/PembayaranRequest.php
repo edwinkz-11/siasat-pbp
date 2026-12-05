@@ -10,6 +10,8 @@ class PembayaranRequest extends FormRequest
 {
     public const CHANNEL = ['MOBILE_BANKING', 'INTERNET_BANKING', 'ATM', 'TELLER', 'LAINNYA'];
 
+    public const PESAN_REF_GANDA = 'Referensi bank ini sudah tercatat pada pembayaran lain.';
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -49,7 +51,7 @@ class PembayaranRequest extends FormRequest
             'decimal' => ':attribute maksimal dua angka di belakang koma.',
             'channel.in' => 'Channel pembayaran tidak valid.',
             'ref_bank.max' => 'Referensi bank maksimal :max karakter.',
-            'ref_bank.unique' => 'Referensi bank ini sudah tercatat pada pembayaran lain.',
+            'ref_bank.unique' => self::PESAN_REF_GANDA,
         ];
     }
 
