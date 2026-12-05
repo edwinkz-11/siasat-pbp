@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\KoreksiNilaiRequest;
+use App\Support\RiwayatAdmin;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -10,7 +12,7 @@ use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Pemantauan kelas untuk Admin: status KRS, presensi, dan nilai. Hanya membaca data.
+ * Pemantauan kelas untuk Admin: status KRS, presensi, dan nilai, serta koreksi nilai beralasan.
  */
 class PemantauanController extends Controller
 {
@@ -94,6 +96,62 @@ class PemantauanController extends Controller
                 })->all(),
             ],
         ]);
+    }
+
+    /**
+     * Koreksi satu nilai, juga untuk periode yang sudah tidak aktif. SKS dan dosen penginput lama
+     * dipertahankan; huruf dan bobot mengikuti skala nilai.
+     */
+    public function koreksiNilai(KoreksiNilaiRequest $request, int $idKelas, int $idKrs): JsonResponse
+    {
+        $krs = DB::table('krs')
+            ->join('kelas', 'kelas.id_kelas', '=', 'krs.id_kelas')
+            ->join('matakuliah', 'matakuliah.kode_mk', '=', 'kelas.kode_mk')
+            ->where('krs.id_krs', $idKrs)
+            ->where('krs.id_kelas', $idKelas)
+            ->where('krs.status', 'DISETUJUI')
+            ->first(['krs.nim', 'kelas.kode_mk', 'kelas.kode_kelas', 'matakuliah.sks']);
+
+        if ($krs === null) {
+            return response()->json(['message' => 'Peserta tidak ditemukan.'], Response::HTTP_NOT_FOUND);
+        }
+
+        $angka = (float) $request->validated('nilai_angka');
+        $alasan = $request->validated('alasan');
+        $skala = DB::table('skala_nilai')->where('nilai_min', '<=', $angka)->orderByDesc('nilai_min')->first();
+
+        if ($skala === null) {
+            return response()->json([
+                'message' => 'Nilai tidak ada di skala nilai.',
+                'errors' => ['nilai_angka' => ['Nilai tidak ada di skala nilai.']],
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        DB::transaction(function () use ($request, $krs, $idKrs, $angka, $alasan, $skala): void {
+            $lama = DB::table('nilai')->where('id_krs', $idKrs)->first();
+
+            DB::table('nilai')->updateOrInsert(['id_krs' => $idKrs], [
+                'nilai_angka' => $angka,
+                'nilai_huruf' => $skala->nilai_huruf,
+                'nilai_huruf_snapshot' => $skala->nilai_huruf,
+                'bobot_snapshot' => $skala->bobot,
+                'sks_snapshot' => $lama->sks_snapshot ?? $krs->sks,
+                'updated_at' => now(),
+            ]);
+
+            RiwayatAdmin::catat($request, 'nilai.koreksi', "{$krs->nim} / {$krs->kode_mk}{$krs->kode_kelas}", sprintf(
+                'NIM %s, %s %s: %s menjadi %s (%s). Alasan: %s',
+                $krs->nim,
+                $krs->kode_mk,
+                $krs->kode_kelas,
+                $lama === null ? 'kosong' : (float) $lama->nilai_angka,
+                $angka,
+                $skala->nilai_huruf,
+                $alasan,
+            ));
+        });
+
+        return response()->json(['message' => 'Nilai berhasil dikoreksi.']);
     }
 
     private function queryKelas()

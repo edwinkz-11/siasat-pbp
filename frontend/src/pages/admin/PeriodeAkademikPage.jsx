@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import {
   activatePeriodeRequest,
   createPeriodeRequest,
@@ -6,6 +7,7 @@ import {
   listPeriodeRequest,
   updatePeriodeRequest,
 } from "../../api/periode";
+import { getDasborRequest } from "../../api/dasbor";
 import Alert from "../../components/ui/Alert";
 import ConfirmableActions from "../../components/ui/ConfirmableActions";
 import DataTable from "../../components/ui/DataTable";
@@ -141,6 +143,28 @@ function PeriodeAkademikPage() {
     validate,
   });
 
+  const [belumDinilai, setBelumDinilai] = useState(0);
+
+  // Dihitung ulang setiap daftar periode dimuat, karena periode aktif bisa berganti.
+  useEffect(() => {
+    let ignore = false;
+
+    getDasborRequest()
+      .then((response) => {
+        if (!ignore) {
+          setBelumDinilai(response.data.kelas_belum_dinilai);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      ignore = true;
+    };
+  }, [crud.items]);
+
+  const peringatan =
+    belumDinilai > 0 ? ` ${belumDinilai} kelas belum dinilai lengkap.` : "";
+
   const columns = [
     {
       key: "periode",
@@ -218,6 +242,7 @@ function PeriodeAkademikPage() {
                   {
                     key: "deactivate",
                     label: "Nonaktifkan",
+                    confirm: `Nonaktifkan?${peringatan}`,
                     onClick: () =>
                       crud.runAction(() =>
                         deactivatePeriodeRequest(periode.id_periode),
@@ -229,7 +254,7 @@ function PeriodeAkademikPage() {
                     key: "activate",
                     label: "Aktifkan",
                     primary: true,
-                    confirm: "Aktifkan periode ini?",
+                    confirm: `Aktifkan periode ini?${peringatan}`,
                     onClick: () =>
                       crud.runAction(() =>
                         activatePeriodeRequest(periode.id_periode),
@@ -256,7 +281,7 @@ function PeriodeAkademikPage() {
     <div className="app-stack">
       <PageHeader
         title="Periode Akademik"
-        description="Atur tahun ajaran, jadwal registrasi ulang, dan masa pengisian KRS. Hanya satu periode yang boleh aktif."
+        description="Hanya satu periode yang bisa aktif."
       />
 
       <div className="app-toolbar">
@@ -269,6 +294,13 @@ function PeriodeAkademikPage() {
           Tambah periode
         </button>
       </div>
+
+      {belumDinilai > 0 && (
+        <Alert type="warning">
+          {belumDinilai} kelas pada periode aktif belum dinilai lengkap. Setelah periode
+          diganti atau dinonaktifkan, dosen tidak bisa lagi mengisi nilainya.
+        </Alert>
+      )}
 
       {crud.alert && <Alert type={crud.alert.type}>{crud.alert.message}</Alert>}
 

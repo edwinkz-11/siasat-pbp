@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
 import { listDosenRequest } from "../../../api/dosen";
 import {
   createMahasiswaRequest,
@@ -133,6 +134,11 @@ function MahasiswaPanel() {
     };
   }, []);
 
+  const [cari, setCari] = useState("");
+  const [searchParams] = useSearchParams();
+  const [wali, setWali] = useState(
+    searchParams.get("wali") === "kosong" ? "kosong" : "",
+  );
   const isEditing = crud.form?.mode === "edit";
 
   const columns = [
@@ -144,8 +150,7 @@ function MahasiswaPanel() {
         <>
           <strong>{mahasiswa.nama}</strong>
           <span className="app-table-sub">
-            {mahasiswa.kode_prodi} - {mahasiswa.nama_prodi}, angkatan{" "}
-            {mahasiswa.angkatan}
+            {mahasiswa.nama_prodi}, {mahasiswa.angkatan}
           </span>
         </>
       ),
@@ -158,15 +163,22 @@ function MahasiswaPanel() {
     {
       key: "dosen_pa",
       label: "Dosen PA",
-      render: (mahasiswa) => mahasiswa.nama_dosen_pa ?? "-",
+      render: (mahasiswa) =>
+        mahasiswa.nama_dosen_pa ?? (
+          <span className="app-badge app-badge--warning">Belum ada</span>
+        ),
     },
     {
       key: "akun",
       label: "Akun",
       render: (mahasiswa) => (
         <>
-          <StatusBadge status={mahasiswa.is_aktif ? "AKTIF" : "NONAKTIF"} />
-          <span className="app-table-sub">{mahasiswa.email}</span>
+          {mahasiswa.email}
+          {!mahasiswa.is_aktif && (
+            <span className="app-table-sub">
+              <StatusBadge status="NONAKTIF" />
+            </span>
+          )}
         </>
       ),
     },
@@ -196,6 +208,13 @@ function MahasiswaPanel() {
     },
   ];
 
+  const kata = cari.trim().toLowerCase();
+  const tampil = (crud.items ?? []).filter(
+    (mahasiswa) =>
+      `${mahasiswa.nim} ${mahasiswa.nama}`.toLowerCase().includes(kata) &&
+      (wali === "" || (mahasiswa.status_akademik === "AKTIF" && !mahasiswa.kode_dosen_pa)),
+  );
+
   const fields = [
     {
       name: "nim",
@@ -223,6 +242,10 @@ function MahasiswaPanel() {
       name: "kode_dosen_pa",
       label: "Dosen pembimbing akademik",
       type: "select",
+      hint:
+        crud.values.kode_dosen_pa === ""
+          ? "Tanpa dosen wali, KRS mahasiswa ini tidak bisa disetujui."
+          : undefined,
       options: [{ value: "", label: "Belum ditentukan" }, ...dosenOptions],
     },
     {
@@ -260,6 +283,26 @@ function MahasiswaPanel() {
         >
           Tambah mahasiswa
         </button>
+        <FormField
+          idPrefix="mahasiswa"
+          name="cari"
+          label="Cari nama atau NIM"
+          type="search"
+          value={cari}
+          onChange={(event) => setCari(event.target.value)}
+        />
+        <FormField
+          idPrefix="mahasiswa"
+          name="wali"
+          label="Dosen wali"
+          type="select"
+          value={wali}
+          onChange={(event) => setWali(event.target.value)}
+          options={[
+            { value: "", label: "Semua" },
+            { value: "kosong", label: "Aktif tanpa dosen wali" },
+          ]}
+        />
       </div>
 
       {crud.alert && <Alert type={crud.alert.type}>{crud.alert.message}</Alert>}
@@ -297,10 +340,14 @@ function MahasiswaPanel() {
         />
       )}
 
-      {crud.items?.length > 0 && (
+      {crud.items?.length > 0 && tampil.length === 0 && (
+        <EmptyState title="Tidak ada mahasiswa yang cocok" />
+      )}
+
+      {tampil.length > 0 && (
         <DataTable
           columns={columns}
-          rows={crud.items}
+          rows={tampil}
           getRowKey={(mahasiswa) => mahasiswa.nim}
         />
       )}

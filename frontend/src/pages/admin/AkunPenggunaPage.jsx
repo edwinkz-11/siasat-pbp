@@ -27,7 +27,7 @@ function AkunPenggunaPage() {
     <div className="app-stack">
       <PageHeader
         title="Akun Pengguna"
-        description="Kelola dosen, mahasiswa, dan akun masuk mereka. Password awal setiap akun baru adalah password123."
+        description="Password awal akun baru: password123."
       />
 
       <Tabs

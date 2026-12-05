@@ -12,6 +12,7 @@ use App\Http\Controllers\Api\Admin\MahasiswaController;
 use App\Http\Controllers\Api\Admin\MatakuliahController;
 use App\Http\Controllers\Api\Admin\PemantauanController;
 use App\Http\Controllers\Api\Admin\PengajuanKkmController;
+use App\Http\Controllers\Api\Admin\RiwayatController;
 use App\Http\Controllers\Api\Admin\PeriodeAkademikController;
 use App\Http\Controllers\Api\Admin\ProdiController;
 use App\Http\Controllers\Api\Admin\RekapController;
@@ -29,6 +30,7 @@ use App\Http\Controllers\Api\Mahasiswa\RegistrasiUlangController as MahasiswaReg
 use App\Http\Controllers\Api\Mahasiswa\RekapPembayaranController as MahasiswaRekapPembayaranController;
 use App\Http\Controllers\Api\Mahasiswa\TagihanController as MahasiswaTagihanController;
 use App\Http\Controllers\Api\Mahasiswa\TranskripController as MahasiswaTranskripController;
+use App\Http\Middleware\CatatRiwayatAdmin;
 use App\Http\Middleware\TolakNilaiBoolean;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -115,7 +117,7 @@ Route::middleware(['auth:sanctum', 'role:DOSEN'])
         ]))->name('session-check');
     });
 
-Route::middleware(['auth:sanctum', 'role:ADMIN', TolakNilaiBoolean::class])
+Route::middleware(['auth:sanctum', 'role:ADMIN', TolakNilaiBoolean::class, CatatRiwayatAdmin::class])
     ->prefix('admin')
     ->name('api.admin.')
     ->group(function (): void {
@@ -124,6 +126,9 @@ Route::middleware(['auth:sanctum', 'role:ADMIN', TolakNilaiBoolean::class])
         ]))->name('session-check');
 
         Route::get('/dasbor', [DasborController::class, 'show'])->name('dasbor');
+        Route::get('/riwayat', [RiwayatController::class, 'index'])->name('riwayat.index');
+        Route::put('/pemantauan/{idKelas}/nilai/{idKrs}', [PemantauanController::class, 'koreksiNilai'])
+            ->where(['idKelas' => '[0-9]{1,18}', 'idKrs' => '[0-9]{1,18}'])->name('nilai.koreksi');
 
         Route::prefix('pengajuan-kkm')
             ->name('pengajuan-kkm.')

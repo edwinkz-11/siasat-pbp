@@ -1,0 +1,129 @@
+/*
+ * Perapian tampilan khusus area Admin. Semua aturan berada di bawah .adm
+ * supaya halaman Mahasiswa dan Dosen tidak ikut berubah.
+ */
+.adm {
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --shadow-card: none;
+}
+
+.adm .app-page-description {
+  font-size: 13px;
+}
+
+.adm .app-card:not(.app-card--flush) {
+  padding: var(--space-4);
+}
+
+.adm .app-table th {
+  padding-block: 10px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+.adm .app-table td {
+  padding-block: 10px;
+}
+
+.adm .app-table td strong {
+  font-weight: 600;
+}
+
+.adm .app-badge {
+  min-height: 20px;
+  padding: 0 8px;
+  border-radius: 4px;
+  font-size: 11px;
+}
+
+.adm .app-stat-label {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* Tombol di baris tabel dibuat tenang; warna penuh hanya untuk konfirmasi dan aksi utama halaman. */
+.adm
+  .app-table
+  .app-row-actions:not(:has(.app-row-confirm))
+  .app-button:not(.app-button--danger) {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-primary-dark);
+}
+
+.adm
+  .app-table
+  .app-row-actions:not(:has(.app-row-confirm))
+  .app-button:not(.app-button--danger):hover {
+  background: var(--color-surface-muted);
+}
+
+@media (max-width: 640px) {
+  /* Kolom aksi tetap terlihat saat tabel digeser. */
+  .adm .app-table:has(td:last-child .app-button) th:last-child,
+  .adm .app-table td:last-child:has(.app-button) {
+    position: sticky;
+    right: 0;
+    background: var(--color-surface);
+    box-shadow: -1px 0 0 var(--color-border);
+  }
+
+  .adm .app-table:has(td:last-child .app-button) th:last-child {
+    background: var(--color-surface-muted);
+  }
+
+  .adm .app-table td .app-wrap {
+    white-space: normal;
+  }
+
+  .adm .app-table td:last-child .app-row-actions {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+  }
+
+  .adm .app-table td:last-child .app-row-confirm {
+    max-width: 130px;
+    white-space: normal;
+  }
+
+  .adm .app-filter-form,
+  .adm .tagihan-filter-form {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .adm .app-filter-form select,
+  .adm .app-filter-form input,
+  .adm .tagihan-filter-form select,
+  .adm .tagihan-filter-form input {
+    width: 100%;
+  }
+
+  .adm .app-grid:has(.app-stat-label):has(.app-card--link) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* Tabel di ponsel digeser ke samping, jadi isi sel tidak perlu dipatah-patah. */
+  .adm .app-table td {
+    white-space: nowrap;
+  }
+}
+
+.adm .app-note {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+}
+
+/* Kepala kartu tanpa isi di bawahnya (detail kelas di Pemantauan). */
+.adm .app-card-head:last-child {
+  margin-bottom: 0;
+}
+
+.adm .app-card-head:last-child .app-card-title {
+  margin-bottom: var(--space-1);
+}

@@ -169,8 +169,8 @@ function DataAdministrasiPage() {
         title="Data Administrasi"
         description={
           result?.meta.periode_aktif
-            ? `Ringkasan administrasi mahasiswa. Registrasi dan SKS mengacu pada periode aktif ${result.meta.periode_aktif}.`
-            : "Ringkasan administrasi mahasiswa. Registrasi dan SKS terisi setelah ada periode aktif."
+            ? `Registrasi dan SKS periode aktif ${result.meta.periode_aktif}.`
+            : "Registrasi dan SKS terisi setelah ada periode aktif."
         }
       />
 

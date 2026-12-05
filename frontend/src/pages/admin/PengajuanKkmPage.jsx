@@ -271,7 +271,7 @@ function PengajuanKkmPage() {
     <div className="app-stack">
       <PageHeader
         title="Pengajuan KKM"
-        description="Periksa bukti kegiatan, lalu setujui dengan poin atau tolak dengan alasan."
+        description="Verifikasi bukti kegiatan mahasiswa."
       />
 
       <Tabs

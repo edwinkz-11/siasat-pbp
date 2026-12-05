@@ -91,7 +91,7 @@ function TagihanPage() {
     <div className="app-stack">
       <PageHeader
         title="Tagihan"
-        description="Terbitkan tagihan registrasi dan pelunasan, buat virtual account, catat pembayaran dari bank, dan batalkan tagihan yang keliru."
+        description="Tagihan, virtual account, dan pembayaran."
       />
 
       {loadError && <Alert>{loadError}</Alert>}

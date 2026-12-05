@@ -10,6 +10,7 @@ import PageHeader from "../../components/ui/PageHeader";
 import StatusBadge from "../../components/ui/StatusBadge";
 import useFetch from "../../hooks/useFetch";
 import { downloadCsv } from "../../utils/downloadCsv";
+import KoreksiNilaiForm from "./KoreksiNilaiForm";
 
 function kelasColumns(onPilih) {
   return [
@@ -154,12 +155,47 @@ function unduhCsv({ kelas, peserta }) {
 function DetailKelas({ idKelas, onKembali }) {
   const request = useCallback(() => getPemantauanKelasRequest(idKelas), [idKelas]);
   const { data: response, error } = useFetch(request);
-  const detail = response?.data;
+  // Diisi setelah koreksi supaya tabel menampilkan nilai terbaru dari server.
+  const [segar, setSegar] = useState(null);
+  const [dikoreksi, setDikoreksi] = useState(null);
+  const [berhasil, setBerhasil] = useState("");
+  const detail = segar ?? response?.data;
+
+  const kolom = [
+    ...PESERTA_COLUMNS,
+    {
+      key: "aksi",
+      label: "Aksi",
+      render: (row) =>
+        row.status_krs === "DISETUJUI" && (
+          <button
+            type="button"
+            className="app-button app-button--ghost app-button--small app-nowrap"
+            onClick={() => {
+              setBerhasil("");
+              setDikoreksi(row);
+            }}
+          >
+            Koreksi nilai
+          </button>
+        ),
+    },
+  ];
+
+  async function selesaiKoreksi(message) {
+    setDikoreksi(null);
+    setBerhasil(message);
+    setSegar((await request()).data);
+  }
 
   return (
     <div className="app-stack">
       <div>
-        <button type="button" className="app-link-button" onClick={onKembali}>
+        <button
+          type="button"
+          className="app-button app-button--ghost app-button--small"
+          onClick={onKembali}
+        >
           Kembali ke daftar kelas
         </button>
       </div>
@@ -170,34 +206,48 @@ function DetailKelas({ idKelas, onKembali }) {
       {detail && (
         <>
           <section className="app-card">
-            <h2 className="app-card-title">
-              {detail.kelas.nama_mk}, kelas {detail.kelas.kode_kelas}
-            </h2>
-            <p className="app-note">
-              {[
-                detail.kelas.periode,
-                detail.kelas.dosen.join("; ") || "Belum ada dosen",
-                `${detail.kelas.jumlah_pertemuan} pertemuan`,
-              ].join(" | ")}
-            </p>
-            {detail.peserta.length > 0 && (
+            <div className="app-card-head">
               <div>
+                <h2 className="app-card-title">
+                  {detail.kelas.nama_mk}, kelas {detail.kelas.kode_kelas}
+                </h2>
+                <p className="app-note">
+                  {[
+                    detail.kelas.periode,
+                    detail.kelas.dosen.join("; ") || "Belum ada dosen",
+                    `${detail.kelas.jumlah_pertemuan} pertemuan`,
+                  ].join(" · ")}
+                </p>
+              </div>
+              {detail.peserta.length > 0 && (
                 <button
                   type="button"
-                  className="app-button app-button--ghost"
+                  className="app-button app-button--ghost app-nowrap"
                   onClick={() => unduhCsv(detail)}
                 >
                   Unduh CSV
                 </button>
-              </div>
-            )}
+              )}
+            </div>
           </section>
+
+          {berhasil && <Alert type="success">{berhasil}</Alert>}
+
+          {dikoreksi && (
+            <KoreksiNilaiForm
+              key={dikoreksi.id_krs}
+              idKelas={idKelas}
+              peserta={dikoreksi}
+              onSelesai={selesaiKoreksi}
+              onBatal={() => setDikoreksi(null)}
+            />
+          )}
 
           {detail.peserta.length === 0 ? (
             <EmptyState title="Belum ada mahasiswa di kelas ini" />
           ) : (
             <DataTable
-              columns={PESERTA_COLUMNS}
+              columns={kolom}
               rows={detail.peserta}
               getRowKey={(row) => row.id_krs}
             />
@@ -252,7 +302,7 @@ function PemantauanPage() {
     <div className="app-stack">
       <PageHeader
         title="Pemantauan Kelas"
-        description="Status KRS, presensi, dan nilai tiap kelas. Halaman ini hanya menampilkan data."
+        description="KRS, presensi, dan nilai per kelas."
       />
 
       {periodeError && <Alert>{periodeError}</Alert>}
