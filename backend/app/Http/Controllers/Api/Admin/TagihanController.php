@@ -8,6 +8,7 @@ use App\Http\Requests\Admin\TagihanRequest;
 use App\Http\Requests\Admin\VirtualAccountRequest;
 use App\Support\Pencarian;
 use Illuminate\Database\Query\Builder;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -167,6 +168,13 @@ class TagihanController extends Controller
         $data = $request->validated();
 
         $idTagihan = DB::transaction(function () use ($data): int {
+            $this->kunciMahasiswa($data['nim']);
+
+            // The request rule ran before the lock, so a concurrent request may have created the same invoice since.
+            if (TagihanRequest::tagihanHidupAda($data['nim'], $data['id_periode'], $data['jenis'])) {
+                throw ValidationException::withMessages(['jenis' => TagihanRequest::PESAN_GANDA]);
+            }
+
             $urutan = DB::table('tagihan')
                 ->where('nim', $data['nim'])
                 ->where('id_periode', $data['id_periode'])
@@ -208,14 +216,14 @@ class TagihanController extends Controller
             return $this->notFound();
         }
 
-        if ($tagihan->status !== 'BELUM_LUNAS') {
-            return $this->conflict('Hanya tagihan yang belum lunas yang dapat diubah.');
-        }
-
         $data = $request->validated();
         $vaDibatalkan = 0;
 
         DB::transaction(function () use ($data, $idTagihan, &$vaDibatalkan): void {
+            if ($this->kunciTagihan($idTagihan)->status !== 'BELUM_LUNAS') {
+                $this->tolak('Hanya tagihan yang belum lunas yang dapat diubah.');
+            }
+
             DB::table('tagihan')->where('id_tagihan', $idTagihan)->update([
                 'jatuh_tempo' => $data['jatuh_tempo'] ?? null,
                 'total_tagihan' => $this->totalDetail($data['detail']),
@@ -251,19 +259,21 @@ class TagihanController extends Controller
             return $this->notFound();
         }
 
-        if ($tagihan->status !== 'BELUM_LUNAS') {
-            return $this->conflict('Virtual account hanya dapat diterbitkan untuk tagihan yang belum lunas.');
-        }
+        DB::transaction(function () use ($idTagihan, $request): void {
+            $terkini = $this->kunciTagihan($idTagihan);
 
-        if (DB::table('virtual_account')->where('id_tagihan', $idTagihan)->where('status', 'AKTIF')->exists()) {
-            return $this->conflict('Tagihan ini masih punya virtual account yang aktif.');
-        }
+            if ($terkini->status !== 'BELUM_LUNAS') {
+                $this->tolak('Virtual account hanya dapat diterbitkan untuk tagihan yang belum lunas.');
+            }
 
-        DB::transaction(function () use ($tagihan, $idTagihan, $request): void {
+            if (DB::table('virtual_account')->where('id_tagihan', $idTagihan)->where('status', 'AKTIF')->exists()) {
+                $this->tolak('Tagihan ini masih punya virtual account yang aktif.');
+            }
+
             $idVa = DB::table('virtual_account')->insertGetId([
                 'id_tagihan' => $idTagihan,
                 'nomor_va' => 'TMP'.Str::random(15),
-                'nominal' => $tagihan->total_tagihan,
+                'nominal' => $terkini->total_tagihan,
                 'expired_at' => now()->addDays($request->masaBerlaku())->endOfDay(),
                 'status' => 'AKTIF',
                 'created_at' => now(),
@@ -293,28 +303,33 @@ class TagihanController extends Controller
             return $this->notFound();
         }
 
-        if ($tagihan->status !== 'BELUM_LUNAS') {
-            return $this->conflict('Pembayaran hanya dapat dicatat untuk tagihan yang belum lunas.');
-        }
-
-        $va = DB::table('virtual_account')
-            ->where('id_tagihan', $idTagihan)
-            ->where('status', 'AKTIF')
-            ->first();
-
-        if ($va === null) {
-            return $this->conflict('Belum ada virtual account yang aktif. Terbitkan virtual account terlebih dahulu.');
-        }
-
         $data = $request->validated();
 
-        if (round((float) $data['nominal_bayar'], 2) !== round((float) $va->nominal, 2)) {
-            throw ValidationException::withMessages([
-                'nominal_bayar' => 'Nominal bayar harus sama dengan nominal virtual account (Rp '.number_format((float) $va->nominal, 0, ',', '.').').',
-            ]);
-        }
+        DB::transaction(function () use ($data, $idTagihan): void {
+            if ($this->kunciTagihan($idTagihan)->status !== 'BELUM_LUNAS') {
+                $this->tolak('Pembayaran hanya dapat dicatat untuk tagihan yang belum lunas.');
+            }
 
-        DB::transaction(function () use ($data, $va, $idTagihan): void {
+            $va = DB::table('virtual_account')
+                ->where('id_tagihan', $idTagihan)
+                ->where('status', 'AKTIF')
+                ->lockForUpdate()
+                ->first();
+
+            if ($va === null) {
+                $this->tolak('Belum ada virtual account yang aktif. Terbitkan virtual account terlebih dahulu.');
+            }
+
+            if (round((float) $data['nominal_bayar'], 2) !== round((float) $va->nominal, 2)) {
+                throw ValidationException::withMessages([
+                    'nominal_bayar' => 'Nominal bayar harus sama dengan nominal virtual account (Rp '.number_format((float) $va->nominal, 0, ',', '.').').',
+                ]);
+            }
+
+            if (DB::table('pembayaran')->where('ref_bank', $data['ref_bank'])->exists()) {
+                throw ValidationException::withMessages(['ref_bank' => PembayaranRequest::PESAN_REF_GANDA]);
+            }
+
             DB::table('pembayaran')->insert([
                 'id_va' => $va->id_va,
                 'waktu_bayar' => now(),
@@ -350,15 +365,17 @@ class TagihanController extends Controller
             return $this->notFound();
         }
 
-        if ($tagihan->status === 'LUNAS') {
-            return $this->conflict('Tagihan yang sudah lunas tidak dapat dibatalkan.');
-        }
-
-        if ($tagihan->status === 'BATAL') {
-            return $this->conflict('Tagihan ini sudah dibatalkan.');
-        }
-
         DB::transaction(function () use ($idTagihan): void {
+            $status = $this->kunciTagihan($idTagihan)->status;
+
+            if ($status === 'LUNAS') {
+                $this->tolak('Tagihan yang sudah lunas tidak dapat dibatalkan.');
+            }
+
+            if ($status === 'BATAL') {
+                $this->tolak('Tagihan ini sudah dibatalkan.');
+            }
+
             DB::table('virtual_account')
                 ->where('id_tagihan', $idTagihan)
                 ->where('status', 'AKTIF')
@@ -371,6 +388,33 @@ class TagihanController extends Controller
             'message' => 'Tagihan berhasil dibatalkan.',
             'data' => $this->formatLengkap($this->findTagihan($idTagihan)),
         ]);
+    }
+
+    /**
+     * Take the write lock on one invoice and return its latest state. Must be the first query of a transaction:
+     * the no-op update locks the SQLite database as well as the MySQL row, so checks made afterwards stay true.
+     */
+    private function kunciTagihan(int $idTagihan): object
+    {
+        DB::table('tagihan')->where('id_tagihan', $idTagihan)->update(['status' => DB::raw('status')]);
+
+        return DB::table('tagihan')->where('id_tagihan', $idTagihan)->lockForUpdate()->first();
+    }
+
+    /**
+     * Same lock on the student, used while a new invoice has no row of its own yet.
+     */
+    private function kunciMahasiswa(string $nim): void
+    {
+        DB::table('mahasiswa')->where('nim', $nim)->update(['nama' => DB::raw('nama')]);
+    }
+
+    /**
+     * Abort with 409 from inside a transaction so that it is rolled back.
+     */
+    private function tolak(string $message): never
+    {
+        throw new HttpResponseException($this->conflict($message));
     }
 
     /**
