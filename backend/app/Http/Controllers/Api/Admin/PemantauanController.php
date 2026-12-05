@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\KoreksiNilaiRequest;
+use App\Http\Requests\Admin\TarikKrsRequest;
 use App\Support\RiwayatAdmin;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -12,7 +13,8 @@ use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Pemantauan kelas untuk Admin: status KRS, presensi, dan nilai, serta koreksi nilai beralasan.
+ * Pemantauan kelas untuk Admin: status KRS, presensi, dan nilai, serta koreksi nilai dan penarikan
+ * persetujuan KRS, keduanya beralasan.
  */
 class PemantauanController extends Controller
 {
@@ -62,7 +64,8 @@ class PemantauanController extends Controller
             ->where('krs.id_kelas', $idKelas)
             ->orderBy('mahasiswa.nim')
             ->get([
-                'krs.id_krs', 'mahasiswa.nim', 'mahasiswa.nama', 'krs.status', 'krs.keterangan', 'dosen.nama_dosen',
+                'krs.id_krs', 'mahasiswa.nim', 'mahasiswa.nama', 'mahasiswa.kode_dosen_pa', 'krs.status', 'krs.keterangan',
+                'dosen.nama_dosen',
                 'nilai.nilai_angka', 'nilai.nilai_huruf', 'nilai.nilai_huruf_snapshot',
             ]);
 
@@ -74,10 +77,16 @@ class PemantauanController extends Controller
             ->get()
             ->groupBy('id_krs');
 
+        $periodeAktif = DB::table('kelas')
+            ->join('periode_akademik', 'periode_akademik.id_periode', '=', 'kelas.id_periode')
+            ->where('kelas.id_kelas', $idKelas)
+            ->where('periode_akademik.is_aktif', true)
+            ->exists();
+
         return response()->json([
             'data' => [
                 'kelas' => $this->ringkasKelas(collect([$kelas]))[0],
-                'peserta' => $peserta->map(function (object $row) use ($presensi): array {
+                'peserta' => $peserta->map(function (object $row) use ($presensi, $periodeAktif): array {
                     $hitung = ($presensi->get($row->id_krs) ?? collect())->pluck('total', 'status');
 
                     return [
@@ -85,6 +94,11 @@ class PemantauanController extends Controller
                         'nim' => $row->nim,
                         'nama' => $row->nama,
                         'status_krs' => $row->status,
+                        'bisa_ditarik' => $periodeAktif
+                            && $row->status === 'DISETUJUI'
+                            && $row->kode_dosen_pa !== null
+                            && $row->nilai_angka === null && $row->nilai_huruf === null
+                            && $hitung->only(array_map('strtoupper', self::STATUS_PRESENSI))->isEmpty(),
                         'keterangan' => $row->keterangan,
                         'diproses_oleh' => $row->nama_dosen,
                         'presensi' => collect(self::STATUS_PRESENSI)
@@ -152,6 +166,75 @@ class PemantauanController extends Controller
         });
 
         return response()->json(['message' => 'Nilai berhasil dikoreksi.']);
+    }
+
+    /**
+     * Mengembalikan KRS yang sudah disetujui ke status DIAJUKAN, supaya dosen wali memutuskan lagi.
+     * Ditolak bila sudah ada nilai atau presensi, atau bila tidak ada yang bisa memprosesnya.
+     */
+    public function tarikKrs(TarikKrsRequest $request, int $idKelas, int $idKrs): JsonResponse
+    {
+        $alasan = $request->validated('alasan');
+
+        return DB::transaction(function () use ($request, $idKelas, $idKrs, $alasan): JsonResponse {
+            $krs = DB::table('krs')
+                ->join('mahasiswa', 'mahasiswa.nim', '=', 'krs.nim')
+                ->join('kelas', 'kelas.id_kelas', '=', 'krs.id_kelas')
+                ->join('periode_akademik', 'periode_akademik.id_periode', '=', 'kelas.id_periode')
+                ->where('krs.id_krs', $idKrs)
+                ->where('krs.id_kelas', $idKelas)
+                ->lockForUpdate()
+                ->first([
+                    'krs.nim', 'krs.status', 'mahasiswa.kode_dosen_pa', 'kelas.kode_mk', 'kelas.kode_kelas',
+                    'kelas.id_periode', 'periode_akademik.is_aktif',
+                ]);
+
+            if ($krs === null) {
+                return response()->json(['message' => 'Peserta tidak ditemukan.'], Response::HTTP_NOT_FOUND);
+            }
+
+            $halangan = match (true) {
+                $krs->status !== 'DISETUJUI' => 'Hanya KRS yang sudah disetujui yang bisa ditarik.',
+                ! $krs->is_aktif => 'Persetujuan hanya bisa ditarik pada periode yang sedang aktif.',
+                $krs->kode_dosen_pa === null => 'Mahasiswa ini belum punya dosen wali. Isi dosen walinya lebih dulu.',
+                DB::table('nilai')->where('id_krs', $idKrs)->exists() => 'KRS ini sudah memiliki nilai sehingga persetujuannya tidak bisa ditarik.',
+                // Baris presensi tanpa status hanya berisi pesan mahasiswa.
+                DB::table('presensi')->where('id_krs', $idKrs)->whereNotNull('status')->exists() => 'KRS ini sudah memiliki presensi sehingga persetujuannya tidak bisa ditarik.',
+                default => null,
+            };
+
+            if ($halangan !== null) {
+                return response()->json(['message' => $halangan], Response::HTTP_CONFLICT);
+            }
+
+            DB::table('krs')->where('id_krs', $idKrs)->update([
+                'status' => 'DIAJUKAN',
+                'disetujui_oleh' => null,
+                'tgl_persetujuan' => null,
+                'keterangan' => null,
+            ]);
+
+            RiwayatAdmin::catat($request, 'krs.tarik', "{$krs->nim} / {$krs->kode_mk}{$krs->kode_kelas}", sprintf(
+                'NIM %s, %s %s: persetujuan ditarik. Alasan: %s',
+                $krs->nim,
+                $krs->kode_mk,
+                $krs->kode_kelas,
+                $alasan,
+            ));
+
+            // Tagihan pelunasan dihitung dari KRS disetujui saat diterbitkan, jadi tidak ikut berubah.
+            $adaTagihan = DB::table('tagihan')
+                ->where('nim', $krs->nim)
+                ->where('id_periode', $krs->id_periode)
+                ->where('jenis', 'PELUNASAN')
+                ->where('status', '!=', 'BATAL')
+                ->exists();
+
+            return response()->json([
+                'message' => 'Persetujuan KRS ditarik. KRS menunggu keputusan dosen wali lagi.'
+                    .($adaTagihan ? ' Periksa tagihan pelunasan mahasiswa ini, jumlahnya tidak berubah otomatis.' : ''),
+            ]);
+        });
     }
 
     private function queryKelas()

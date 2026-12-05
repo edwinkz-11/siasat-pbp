@@ -129,6 +129,8 @@ Route::middleware(['auth:sanctum', 'role:ADMIN', TolakNilaiBoolean::class, Catat
         Route::get('/riwayat', [RiwayatController::class, 'index'])->name('riwayat.index');
         Route::put('/pemantauan/{idKelas}/nilai/{idKrs}', [PemantauanController::class, 'koreksiNilai'])
             ->where(['idKelas' => '[0-9]{1,18}', 'idKrs' => '[0-9]{1,18}'])->name('nilai.koreksi');
+        Route::post('/pemantauan/{idKelas}/krs/{idKrs}/tarik', [PemantauanController::class, 'tarikKrs'])
+            ->where(['idKelas' => '[0-9]{1,18}', 'idKrs' => '[0-9]{1,18}'])->name('krs.tarik');
 
         Route::prefix('pengajuan-kkm')
             ->name('pengajuan-kkm.')

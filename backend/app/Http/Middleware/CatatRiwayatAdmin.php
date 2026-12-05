@@ -37,8 +37,8 @@ class CatatRiwayatAdmin
     {
         $response = $next($request);
 
-        // Koreksi nilai mencatat sendiri di dalam transaksinya.
-        if ($request->isMethodSafe() || ! $response->isSuccessful() || $request->routeIs('api.admin.nilai.koreksi')) {
+        // Koreksi nilai dan penarikan KRS mencatat sendiri di dalam transaksinya.
+        if ($request->isMethodSafe() || ! $response->isSuccessful() || $request->routeIs('api.admin.nilai.koreksi', 'api.admin.krs.tarik')) {
             return $response;
         }
 

@@ -12,7 +12,7 @@ class RiwayatAdmin
 {
     private const MODUL = [
         'akun' => 'Akun', 'dosen' => 'Dosen', 'fakultas' => 'Fakultas', 'kategori-keaktifan' => 'Kategori keaktifan',
-        'keaktifan' => 'Keaktifan', 'kelas' => 'Kelas', 'mahasiswa' => 'Mahasiswa', 'matakuliah' => 'Mata kuliah',
+        'keaktifan' => 'Keaktifan', 'kelas' => 'Kelas', 'krs' => 'KRS', 'mahasiswa' => 'Mahasiswa', 'matakuliah' => 'Mata kuliah',
         'nilai' => 'Nilai', 'pengajuan-kkm' => 'Pengajuan KKM', 'periode' => 'Periode', 'prodi' => 'Program studi',
         'ruang' => 'Ruang', 'skala-nilai' => 'Skala nilai', 'tagihan' => 'Tagihan',
     ];
@@ -21,7 +21,7 @@ class RiwayatAdmin
         'store' => 'tambah', 'update' => 'ubah', 'destroy' => 'hapus', 'activate' => 'aktifkan',
         'deactivate' => 'nonaktifkan', 'reset-password' => 'reset password', 'setujui' => 'setujui',
         'tolak' => 'tolak', 'batalkan' => 'batalkan', 'pembayaran' => 'catat pembayaran', 'va' => 'terbitkan VA',
-        'koreksi' => 'koreksi',
+        'koreksi' => 'koreksi', 'tarik' => 'tarik persetujuan',
     ];
 
     public static function catat(Request $request, string $aksi, ?string $sasaran = null, ?string $keterangan = null): void
