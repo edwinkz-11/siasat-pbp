@@ -7,7 +7,7 @@ function DataTable({ columns, rows, getRowKey, minWidth = 860 }) {
   return (
     <section className="app-card app-card--flush">
       <div className="app-table-wrap">
-        <table className="app-table" style={{ minWidth }}>
+        <table className="app-table app-table--data" style={{ minWidth }}>
           <thead>
             <tr>
               {columns.map((column) => (

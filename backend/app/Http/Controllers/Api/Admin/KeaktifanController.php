@@ -82,7 +82,16 @@ class KeaktifanController extends Controller
             return $this->notFound();
         }
 
-        DB::table('keaktifan_mahasiswa')->where('id_keaktifan', $idKeaktifan)->delete();
+        DB::transaction(function () use ($idKeaktifan): void {
+            // Pengajuan KKM asalnya kembali menunggu, supaya tidak tertulis "Disetujui" tanpa poin.
+            DB::table('pengajuan_kkm')->where('id_keaktifan', $idKeaktifan)->update([
+                'status' => 'DIAJUKAN',
+                'id_keaktifan' => null,
+                'id_akun_verifikator' => null,
+                'diverifikasi_at' => null,
+            ]);
+            DB::table('keaktifan_mahasiswa')->where('id_keaktifan', $idKeaktifan)->delete();
+        });
 
         return response()->json(['message' => 'Data keaktifan berhasil dihapus.']);
     }

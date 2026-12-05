@@ -746,3 +746,144 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Dasbor, kartu pengajuan, dan rekap (halaman admin) */
+.app-grid--wide {
+  grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+  align-items: start;
+}
+
+.app-card--link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.app-card--link:hover {
+  border-color: var(--color-primary);
+}
+
+.app-card--link:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.app-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  font-size: 14px;
+  line-height: 20px;
+  list-style: none;
+}
+
+.app-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--color-border);
+}
+
+.app-list li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.app-list li:last-child {
+  padding-bottom: 0;
+}
+
+.app-list li > :first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app-list li > :last-child {
+  flex: none;
+}
+
+/* Teks panjang dipotong dua baris supaya daftar ringkas tetap rapi */
+.app-clamp .app-table-sub {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.app-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.app-card-head .app-card-title {
+  min-width: 0;
+  margin: 0;
+}
+
+.app-card-foot {
+  margin-top: var(--space-4);
+}
+
+.app-wrap {
+  overflow-wrap: anywhere;
+}
+
+.app-nowrap {
+  white-space: nowrap;
+}
+
+.app-toolbar--between {
+  justify-content: space-between;
+}
+
+.app-toolbar--between p {
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .app-description-list--stack {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .app-description-list--stack dd {
+    margin-bottom: var(--space-2);
+  }
+}
+
+/* Tabel DataTable: judul kolom dan tombol aksi tetap satu baris, tabel digeser bila sempit */
+.app-table--data th,
+.app-table--data .app-row-confirm {
+  white-space: nowrap;
+}
+
+.app-table--data .app-row-actions {
+  flex-wrap: nowrap;
+}
+
+.app-list a,
+.app-description-list--stack a {
+  color: var(--color-primary);
+  font-weight: 600;
+}
+
+.app-link-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-primary);
+  cursor: pointer;
+  font: inherit;
+  overflow-wrap: anywhere;
+  text-align: left;
+  text-decoration: underline;
+}
+
+.app-link-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}

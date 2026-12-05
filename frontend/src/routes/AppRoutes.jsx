@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router";
 import AppShell from "../components/layout/AppShell";
 import ProtectedRoute from "../components/routing/ProtectedRoute";
+import DasborPage from "../pages/admin/DasborPage";
 import ForgotPasswordPage from "../pages/auth/ForgotPasswordPage";
 import LoginPage from "../pages/auth/LoginPage";
 import ResetPasswordPage from "../pages/auth/ResetPasswordPage";
@@ -13,7 +14,7 @@ import { roleModules } from "./modules";
 const ROLE_HOME_PAGES = {
   MAHASISWA: <MahasiswaHomePage />,
   DOSEN: <DashboardPage />,
-  ADMIN: <DashboardPage />,
+  ADMIN: <DasborPage />,
 };
 
 function renderRoleRoutes(role, basePath) {

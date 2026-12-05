@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\Admin\AdministrasiController;
 use App\Http\Controllers\Api\Admin\AkunController;
+use App\Http\Controllers\Api\Admin\DasborController;
 use App\Http\Controllers\Api\Admin\DosenController;
 use App\Http\Controllers\Api\Admin\FakultasController;
 use App\Http\Controllers\Api\Admin\KategoriKeaktifanController;
@@ -9,8 +10,10 @@ use App\Http\Controllers\Api\Admin\KeaktifanController;
 use App\Http\Controllers\Api\Admin\KelasController;
 use App\Http\Controllers\Api\Admin\MahasiswaController;
 use App\Http\Controllers\Api\Admin\MatakuliahController;
+use App\Http\Controllers\Api\Admin\PengajuanKkmController;
 use App\Http\Controllers\Api\Admin\PeriodeAkademikController;
 use App\Http\Controllers\Api\Admin\ProdiController;
+use App\Http\Controllers\Api\Admin\RekapController;
 use App\Http\Controllers\Api\Admin\RuangController;
 use App\Http\Controllers\Api\Admin\SkalaNilaiController;
 use App\Http\Controllers\Api\Admin\TagihanController;
@@ -117,6 +120,28 @@ Route::middleware(['auth:sanctum', 'role:ADMIN', TolakNilaiBoolean::class])
         Route::get('/session-check', fn (Request $request): JsonResponse => response()->json([
             'role' => $request->user()?->role,
         ]))->name('session-check');
+
+        Route::get('/dasbor', [DasborController::class, 'show'])->name('dasbor');
+
+        Route::prefix('pengajuan-kkm')
+            ->name('pengajuan-kkm.')
+            ->controller(PengajuanKkmController::class)
+            ->group(function (): void {
+                Route::get('/', 'index')->name('index');
+                Route::post('/{idPengajuan}/setujui', 'setujui')->where('idPengajuan', '[0-9]{1,18}')->name('setujui');
+                Route::post('/{idPengajuan}/tolak', 'tolak')->where('idPengajuan', '[0-9]{1,18}')->name('tolak');
+                Route::get('/{idPengajuan}/bukti', 'bukti')->where('idPengajuan', '[0-9]{1,18}')->name('bukti');
+            });
+
+        Route::prefix('rekap')
+            ->name('rekap.')
+            ->controller(RekapController::class)
+            ->group(function (): void {
+                Route::get('/pembayaran', 'pembayaran')->name('pembayaran');
+                Route::get('/pembayaran/pdf', 'pembayaranPdf')->name('pembayaran.pdf');
+                Route::get('/jadwal', 'jadwal')->name('jadwal');
+                Route::get('/jadwal/pdf', 'jadwalPdf')->name('jadwal.pdf');
+            });
 
         Route::prefix('periode')
             ->name('periode.')
