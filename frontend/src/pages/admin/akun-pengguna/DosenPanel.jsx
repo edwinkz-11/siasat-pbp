@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   createDosenRequest,
   deleteDosenRequest,
@@ -85,6 +86,7 @@ function DosenPanel() {
     validate,
   });
 
+  const [cari, setCari] = useState("");
   const isEditing = crud.form?.mode === "edit";
 
   const columns = [
@@ -154,6 +156,12 @@ function DosenPanel() {
     },
   ];
 
+  const kata = cari.trim().toLowerCase();
+  const tampil = (crud.items ?? []).filter(
+    (dosen) =>
+      `${dosen.kode_dosen} ${dosen.nama_dosen}`.toLowerCase().includes(kata),
+  );
+
   const fields = [
     {
       name: "kode_dosen",
@@ -207,6 +215,14 @@ function DosenPanel() {
         >
           Tambah dosen
         </button>
+        <FormField
+          idPrefix="dosen"
+          name="cari"
+          label="Cari nama atau kode dosen"
+          type="search"
+          value={cari}
+          onChange={(event) => setCari(event.target.value)}
+        />
       </div>
 
       {crud.alert && <Alert type={crud.alert.type}>{crud.alert.message}</Alert>}
@@ -244,10 +260,14 @@ function DosenPanel() {
         />
       )}
 
-      {crud.items?.length > 0 && (
+      {crud.items?.length > 0 && tampil.length === 0 && (
+        <EmptyState title="Tidak ada dosen yang cocok" />
+      )}
+
+      {tampil.length > 0 && (
         <DataTable
           columns={columns}
-          rows={crud.items}
+          rows={tampil}
           getRowKey={(dosen) => dosen.kode_dosen}
         />
       )}

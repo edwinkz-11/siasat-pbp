@@ -210,7 +210,7 @@ function RekapPage() {
     <div className="app-stack">
       <PageHeader
         title="Rekap"
-        description="Rekap pembayaran tagihan (tagihan batal tidak dihitung) dan jadwal kuliah per periode."
+        description="Pembayaran dan jadwal kuliah. Tagihan batal tidak dihitung."
       />
 
       <Tabs

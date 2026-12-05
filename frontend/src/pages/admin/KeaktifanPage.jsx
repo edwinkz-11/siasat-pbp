@@ -24,7 +24,7 @@ function KeaktifanPage() {
     <div className="app-stack">
       <PageHeader
         title="Keaktifan"
-        description="Catat kegiatan non-akademik mahasiswa beserta poinnya. Kategori yang sudah dipakai kegiatan tidak dapat dihapus."
+        description="Kegiatan non-akademik dan poinnya."
       />
 
       <Tabs

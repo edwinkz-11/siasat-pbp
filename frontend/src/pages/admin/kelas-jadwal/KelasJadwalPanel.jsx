@@ -141,7 +141,7 @@ function KelasJadwalPanel({ idPeriode, options, filterSlot }) {
     },
   };
 
-  const columns = [
+  const semuaKolom = [
     {
       key: "kelas",
       label: "Kelas",
@@ -171,10 +171,13 @@ function KelasJadwalPanel({ idPeriode, options, filterSlot }) {
       label: "Dosen",
       render: (kelas) =>
         kelas.dosen.map((dosen) => (
-          <span className="app-table-sub" key={dosen.kode_dosen}>
+          <div className="app-nowrap" key={dosen.kode_dosen}>
             {dosen.nama_dosen}
-            {dosen.peran === "KOORDINATOR" ? " (koordinator)" : ""}
-          </span>
+            {/* Penanda hanya perlu bila ada lebih dari satu pengampu. */}
+            {kelas.dosen.length > 1 && dosen.peran === "KOORDINATOR" && (
+              <span className="app-table-sub">Koordinator</span>
+            )}
+          </div>
         )),
     },
     {
@@ -182,10 +185,10 @@ function KelasJadwalPanel({ idPeriode, options, filterSlot }) {
       label: "Jadwal",
       render: (kelas) =>
         kelas.jadwal.map((jadwal) => (
-          <span className="app-table-sub app-nowrap" key={jadwal.id_jadwal}>
+          <div className="app-nowrap" key={jadwal.id_jadwal}>
             {jadwal.hari_nama} {jadwal.jam_mulai}-{jadwal.jam_selesai},{" "}
             {jadwal.kode_ruang}
-          </span>
+          </div>
         )),
     },
     {
@@ -219,6 +222,11 @@ function KelasJadwalPanel({ idPeriode, options, filterSlot }) {
       ),
     },
   ];
+
+  // Saat satu periode dipilih, nilainya sama di setiap baris dan sudah terbaca di pilihan.
+  const columns = semuaKolom.filter(
+    (column) => column.key !== "periode" || !idPeriode,
+  );
 
   return (
     <div className="app-stack">

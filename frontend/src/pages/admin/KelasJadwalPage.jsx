@@ -72,7 +72,7 @@ function KelasJadwalPage() {
     <div className="app-stack">
       <PageHeader
         title="Kelas dan Jadwal"
-        description="Buat kelas per periode, tetapkan dosen pengampu, lalu atur hari, jam, dan ruangnya. Ruang dan dosen tidak boleh bentrok pada periode yang sama."
+        description="Kelas, dosen pengampu, dan jadwal per periode."
       />
 
       {loadError && <Alert>{loadError}</Alert>}

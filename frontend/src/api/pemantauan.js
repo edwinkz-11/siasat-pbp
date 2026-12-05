@@ -11,3 +11,7 @@ export function getPemantauanRequest(idPeriode) {
 export function getPemantauanKelasRequest(idKelas) {
   return apiRequest(`${BASE_PATH}/${idKelas}`, { method: "GET" });
 }
+
+export function koreksiNilaiRequest(idKelas, idKrs, body) {
+  return apiRequest(`${BASE_PATH}/${idKelas}/nilai/${idKrs}`, { method: "PUT", body });
+}

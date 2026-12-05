@@ -30,7 +30,7 @@ function DataMasterPage() {
     <div className="app-stack">
       <PageHeader
         title="Data Master"
-        description="Kelola data dasar akademik. Data yang sudah dipakai oleh data lain tidak dapat dihapus."
+        description="Fakultas, program studi, mata kuliah, ruang, dan skala nilai."
       />
 
       <Tabs

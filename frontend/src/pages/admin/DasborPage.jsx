@@ -25,7 +25,7 @@ function DasborPage() {
   const data = response?.data;
 
   return (
-    <div className="app-stack">
+    <div className="app-stack adm">
       <PageHeader
         title={`Halo, ${akun?.username ?? "Admin"}`}
         description={
@@ -67,6 +67,16 @@ function DasborPage() {
               <li>
                 <span>KRS periode ini menunggu dosen wali</span>
                 <strong>{data.krs_diajukan} matakuliah</strong>
+              </li>
+              <li>
+                <span>Mahasiswa aktif tanpa dosen wali</span>
+                <Link to="/admin/akun?tab=mahasiswa&wali=kosong">
+                  {data.mahasiswa_tanpa_wali} mahasiswa
+                </Link>
+              </li>
+              <li>
+                <span>Kelas periode ini yang nilainya belum lengkap</span>
+                <Link to="/admin/pemantauan">{data.kelas_belum_dinilai} kelas</Link>
               </li>
             </ul>
           </section>

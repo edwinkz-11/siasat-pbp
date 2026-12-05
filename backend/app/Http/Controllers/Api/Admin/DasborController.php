@@ -48,6 +48,19 @@ class DasborController extends Controller
                     ->where('kelas.id_periode', $idPeriode)
                     ->where('krs.status', 'DIAJUKAN')
                     ->count(),
+                'mahasiswa_tanpa_wali' => DB::table('mahasiswa')
+                    ->where('status_akademik', 'AKTIF')
+                    ->whereNull('kode_dosen_pa')
+                    ->count(),
+                // Kelas yang masih punya peserta disetujui tanpa nilai.
+                'kelas_belum_dinilai' => DB::table('krs')
+                    ->join('kelas', 'kelas.id_kelas', '=', 'krs.id_kelas')
+                    ->leftJoin('nilai', 'nilai.id_krs', '=', 'krs.id_krs')
+                    ->where('kelas.id_periode', $idPeriode)
+                    ->where('krs.status', 'DISETUJUI')
+                    ->whereNull('nilai.id_nilai')
+                    ->distinct()
+                    ->count('krs.id_kelas'),
                 'tagihan' => [
                     'lunas' => $ringkasTagihan('LUNAS'),
                     'belum_lunas' => $ringkasTagihan('BELUM_LUNAS'),
