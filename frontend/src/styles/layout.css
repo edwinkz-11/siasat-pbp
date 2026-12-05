@@ -631,8 +631,19 @@
 .app-toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-end;
   gap: var(--space-3);
+}
+
+/* Tombol di samping isian setinggi isiannya supaya sejajar */
+.app-toolbar > .app-button,
+.app-filter-form .app-button,
+.tagihan-filter-form .app-button {
+  min-height: 42px;
+}
+
+.app-card.app-filter-form {
+  padding: var(--space-4) var(--space-5);
 }
 
 .app-filter-form {
@@ -750,7 +761,7 @@
 /* Dasbor, kartu pengajuan, dan rekap (halaman admin) */
 .app-grid--wide {
   grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
-  align-items: start;
+  align-items: stretch;
 }
 
 .app-card--link {
@@ -837,6 +848,7 @@
 }
 
 .app-toolbar--between {
+  align-items: center;
   justify-content: space-between;
 }
 
@@ -859,6 +871,10 @@
 .app-table--data th,
 .app-table--data .app-row-confirm {
   white-space: nowrap;
+}
+
+.app-table--data td {
+  vertical-align: middle;
 }
 
 .app-table--data .app-row-actions {

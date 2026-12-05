@@ -17,6 +17,51 @@
   text-align: right;
 }
 
+/* Jadwal kuliah: kode, hari, jam, dan ruang tidak dipatah; nama diberi ruang cukup */
+.app-table.jd-table--jadwal th,
+.app-table.jd-table--jadwal td {
+  padding-right: 6px;
+  padding-left: 6px;
+  vertical-align: middle;
+}
+
+.jd-table--jadwal td:nth-child(2),
+.jd-table--jadwal td:nth-child(4),
+.jd-table--jadwal td:nth-child(6),
+.jd-table--jadwal td:nth-child(7),
+.jd-table--jadwal td:nth-child(8),
+.jd-table--jadwal td:nth-child(9) {
+  white-space: nowrap;
+}
+
+.jd-table--jadwal td:nth-child(3),
+.jd-table--jadwal td:nth-child(5) {
+  min-width: 116px;
+}
+
+/* Nama berkas panjang dipotong satu baris, nama lengkapnya muncul saat kursor di atasnya */
+.jd-table--jadwal .jd-text-button {
+  display: block;
+  width: 96px;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-table.jd-table--jadwal th:first-child,
+.app-table.jd-table--jadwal td:first-child {
+  padding-left: 14px;
+}
+
+.app-table.jd-table--jadwal th {
+  letter-spacing: 0;
+}
+
+.app-table.jd-table--jadwal .jd-col-center {
+  text-align: center;
+}
+
 .jd-link {
   color: var(--color-primary);
   font-weight: 500;
