@@ -66,8 +66,8 @@ class KelasRequest extends FormRequest
             'jadwal' => ['required', 'array', 'min:1', 'max:5'],
             'jadwal.*.id_ruang' => ['required', 'integer', Rule::exists('ruang', 'id_ruang')],
             'jadwal.*.hari' => ['required', 'integer', 'between:1,7'],
-            'jadwal.*.jam_mulai' => ['required', 'date_format:H:i'],
-            'jadwal.*.jam_selesai' => ['required', 'date_format:H:i', 'after:jadwal.*.jam_mulai'],
+            'jadwal.*.jam_mulai' => ['bail', 'required', 'string', 'date_format:H:i'],
+            'jadwal.*.jam_selesai' => Rule::forEach(fn (mixed $value, string $attribute): array => $this->aturanJamSelesai($attribute)),
         ];
 
         if ($this->route('idKelas') === null) {
@@ -79,6 +79,23 @@ class KelasRequest extends FormRequest
         }
 
         return $rules;
+    }
+
+    /**
+     * [Admin] Urutan jam hanya dibandingkan jika jam mulai berupa teks; angka membuat 'after' error 500.
+     *
+     * @return list<string>
+     */
+    private function aturanJamSelesai(string $attribute): array
+    {
+        $jamMulai = Str::replaceLast('jam_selesai', 'jam_mulai', $attribute);
+        $aturan = ['bail', 'required', 'string', 'date_format:H:i'];
+
+        if (is_string($this->input($jamMulai))) {
+            $aturan[] = "after:{$jamMulai}";
+        }
+
+        return $aturan;
     }
 
     /**
@@ -329,6 +346,8 @@ class KelasRequest extends FormRequest
             'max.array' => ':attribute maksimal :max baris.',
             'between' => ':attribute harus antara :min dan :max.',
             'date_format' => ':attribute harus berformat jam:menit, misalnya 07:00.',
+            'jadwal.*.jam_mulai.string' => 'Jam mulai harus berformat jam:menit, misalnya 07:00.',
+            'jadwal.*.jam_selesai.string' => 'Jam selesai harus berformat jam:menit, misalnya 07:00.',
             'jadwal.*.jam_selesai.after' => 'Jam selesai harus setelah jam mulai.',
             'distinct' => 'Dosen yang sama tidak boleh dipilih dua kali.',
             'kode_kelas.max' => 'Kode kelas maksimal :max karakter.',

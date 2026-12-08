@@ -150,3 +150,18 @@ test('approving twice for the same type reuses one category', function (): void 
 
     expect(DB::table('kategori_keaktifan')->where('nama_kategori', 'KETERAMPILAN PROFESIONAL')->count())->toBe(1);
 });
+
+test('rejects a non-text activity date instead of crashing', function (mixed $tanggal): void {
+    $id = buatPengajuan();
+
+    setujui($id, ['tanggal_kegiatan' => $tanggal])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('tanggal_kegiatan');
+
+    expect(DB::table('pengajuan_kkm')->where('id_pengajuan', $id)->value('status'))->toBe('DIAJUKAN');
+})->with([
+    'huge integer' => [99999999999999999999],
+    'huge float' => [1.0e100],
+    'integer' => [20261001],
+    'array' => [['2026-10-01']],
+]);
