@@ -20,7 +20,7 @@ class SetujuiPengajuanKkmRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'tanggal_kegiatan' => ['required', 'date_format:Y-m-d', 'before_or_equal:today'],
+            'tanggal_kegiatan' => ['bail', 'required', 'string', 'date_format:Y-m-d', 'before_or_equal:today'],
             'poin' => ['required', 'integer', 'min:1', 'max:'.KeaktifanRequest::POIN_MAKS],
         ];
     }
@@ -35,6 +35,7 @@ class SetujuiPengajuanKkmRequest extends FormRequest
             'poin.integer' => 'Poin harus berupa bilangan bulat.',
             'poin.min' => 'Poin minimal :min.',
             'poin.max' => 'Poin maksimal :max.',
+            'tanggal_kegiatan.string' => 'Tanggal kegiatan harus berformat tahun-bulan-tanggal.',
             'tanggal_kegiatan.date_format' => 'Tanggal kegiatan harus berformat tahun-bulan-tanggal.',
             'tanggal_kegiatan.before_or_equal' => 'Tanggal kegiatan tidak boleh di masa depan.',
         ];

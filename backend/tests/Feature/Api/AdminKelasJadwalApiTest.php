@@ -293,3 +293,30 @@ test('returns not found for an unknown class', function (string $method) {
         ->json($method, '/api/admin/kelas/999', validKelasPayload())
         ->assertNotFound();
 })->with(['PUT', 'DELETE']);
+
+test('rejects non-text class hours instead of crashing', function (string $field, mixed $value) {
+    $jadwal = array_replace(validKelasPayload()['jadwal'][0], [$field => $value]);
+    $payload = validKelasPayload(['jadwal' => [$jadwal]]);
+    $this->actingAs($this->adminToken);
+
+    $this->postJson('/api/admin/kelas', $payload)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors("jadwal.0.{$field}");
+    $this->putJson('/api/admin/kelas/1', $payload)
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors("jadwal.0.{$field}");
+})->with(['jam_mulai', 'jam_selesai'])->with([
+    'huge integer' => [99999999999999999999],
+    'huge float' => [1.0e100],
+    'integer' => [7],
+    'array' => [['07:00']],
+]);
+
+test('still rejects an end hour that is not after the start hour', function (string $selesai) {
+    $jadwal = array_replace(validKelasPayload()['jadwal'][0], ['jam_mulai' => '13:00', 'jam_selesai' => $selesai]);
+
+    $this->actingAs($this->adminToken)
+        ->postJson('/api/admin/kelas', validKelasPayload(['jadwal' => [$jadwal]]))
+        ->assertUnprocessable()
+        ->assertJsonPath('errors', ['jadwal.0.jam_selesai' => ['Jam selesai harus setelah jam mulai.']]);
+})->with(['12:00', '13:00']);
