@@ -1,8 +1,10 @@
 <?php
 
 use Database\Seeders\SiasatDemoSeeder;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 uses(RefreshDatabase::class);
 
@@ -37,4 +39,15 @@ test('a student sees why the admin rejected a point submission and nobody elses'
 
     expect($respons->json('data.pengajuan.0.alasan_penolakan'))->toBe('Bukti tidak terbaca')
         ->and($respons->getContent())->not->toContain('Alasan milik orang lain');
+});
+
+test('a student can view keaktifan when the rejection reason column is unavailable', function (): void {
+    Schema::table('pengajuan_kkm', function (Blueprint $table): void {
+        $table->dropColumn('alasan_penolakan');
+    });
+
+    $this->actingAs(loginAs('672025001'))
+        ->getJson('/api/mahasiswa/keaktifan')
+        ->assertOk()
+        ->assertJsonPath('data.pengajuan.0.alasan_penolakan', null);
 });
